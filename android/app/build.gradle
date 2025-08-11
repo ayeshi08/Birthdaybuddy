@@ -1,0 +1,44 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin" // Must be last
+}
+
+android {
+    namespace 'com.example.birthbuddy'
+    compileSdk = 35 // ✅ Required for flutter_local_notifications
+
+    defaultConfig {
+        applicationId "com.example.birthbuddy"
+        minSdk = 21
+        targetSdk = 35
+        versionCode 1
+        versionName "1.0"
+        multiDexEnabled true // ✅ Needed for large method count
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+    // other dependencies...
+}
