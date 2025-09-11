@@ -1,155 +1,505 @@
-// import 'package:birthbuddy/main.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_screenutil/flutter_screenutil.dart';
-// import 'package:hive_flutter/hive_flutter.dart';
-// import '../model/birthday.dart';
-// import 'package:intl/intl.dart';
-//
-// import '../widget/add_birthday_dialouge.dart';
-// import '../widget/edit_birthday_dialouge.dart';
-//
-// class HomeScreen extends StatefulWidget {
-//   final Box<Birthday> birthdayBox; // ✅ Add this line
-//
-//   const HomeScreen({super.key, required this.birthdayBox});
-//
-//   @override
-//   State<HomeScreen> createState() => _HomeScreenState();
-// }
-//
-// class _HomeScreenState extends State<HomeScreen> {
-//   late Box<Birthday> birthdayBox;
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     birthdayBox = widget.birthdayBox;
-//   }
-//   void _showEditBirthdayDialog(Birthday birthday, int index) {
-//     showEditBirthdayDialog(context, birthday, index).then((_) {
-//       setState(() {}); // Refresh the list after editing
-//     });
-//   }
-//
-//
-//   String getZodiacSign(DateTime date) {
-//     int day = date.day;
-//     int month = date.month;
-//
-//     if ((month == 3 && day >= 21) || (month == 4 && day <= 19)) return "Aries ♈️";
-//     if ((month == 4 && day >= 20) || (month == 5 && day <= 20)) return "Taurus ♉️";
-//     if ((month == 5 && day >= 21) || (month == 6 && day <= 20)) return "Gemini ♊️";
-//     if ((month == 6 && day >= 21) || (month == 7 && day <= 22)) return "Cancer ♋️";
-//     if ((month == 7 && day >= 23) || (month == 8 && day <= 22)) return "Leo ♌️";
-//     if ((month == 8 && day >= 23) || (month == 9 && day <= 22)) return "Virgo ♍️";
-//     if ((month == 9 && day >= 23) || (month == 10 && day <= 22)) return "Libra ♎️";
-//     if ((month == 10 && day >= 23) || (month == 11 && day <= 21)) return "Scorpio ♏️";
-//     if ((month == 11 && day >= 22) || (month == 12 && day <= 21)) return "Sagittarius ♐️";
-//     if ((month == 12 && day >= 22) || (month == 1 && day <= 19)) return "Capricorn ♑️";
-//     if ((month == 1 && day >= 20) || (month == 2 && day <= 18)) return "Aquarius ♒️";
-//     if ((month == 2 && day >= 19) || (month == 3 && day <= 20)) return "Pisces ♓️";
-//
-//     return "Unknown";
-//   }
-//
-//   int calculateAge(DateTime birthDate) {
-//     final today = DateTime.now();
-//     int age = today.year - birthDate.year;
-//     if (today.month < birthDate.month || (today.month == birthDate.month && today.day < birthDate.day)) {
-//       age--;
-//     }
-//     return age;
-//   }
-//
-//   void _showAddBirthdayDialog() {
-//     showAddBirthdayDialog(context).then((_) => setState(() {}));
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return
-//           Scaffold(
-//         appBar: AppBar(title: const Text("Zodiac BirthBuddy")),
-//         body:Column(children: [
-//           Text('Hello'),
-//       //  ],
-//        // ),
-//         Expanded(
-//           child: ValueListenableBuilder(
-//             valueListenable: birthdayBox.listenable(),
-//             builder: (context, Box<Birthday> box, _) {
-//               if (box.isEmpty) {
-//                 return const Center(child: Text("No birthdays yet."));
-//               }
-//
-//               return ListView.builder(
-//                 itemCount: box.length,
-//                 itemBuilder: (context, index) {
-//                   final birthday = box.getAt(index);
-//                   if (birthday == null) return const SizedBox();
-//                   return Card(
-//                     margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-//                     child: ListTile(
-//                       title: Text(birthday.name ?? 'No name'),
-//                       subtitle: Text(
-//                         birthday.birthDate != null
-//                             ? DateFormat.yMMMMd().format(birthday.birthDate!)
-//                             : 'No date',
-//                       ),
-//                       trailing: Row(
-//                         mainAxisSize: MainAxisSize.min,
-//                         children: [
-//                           IconButton(
-//                             icon: Icon(Icons.edit, color: Colors.blue),
-//                             onPressed: () {
-//                               _showEditBirthdayDialog(birthday, index);
-//                             },
-//                           ),
-//                           IconButton(
-//                             icon: Icon(Icons.delete, color: Colors.red),
-//                             onPressed: () async {
-//                               bool? confirm = await showDialog<bool>(
-//                                 context: context,
-//                                 builder: (ctx) {
-//                                   return AlertDialog(
-//                                     title: Text('Delete Birthday'),
-//                                     content: Text('Are you sure you want to delete ${birthday.name}?'),
-//                                     actions: [
-//                                       TextButton(
-//                                         child: Text('Cancel'),
-//                                         onPressed: () => Navigator.of(ctx).pop(false),
-//                                       ),
-//                                       ElevatedButton(
-//                                         style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-//
-//                                         child: Text('Delete'),
-//                                         onPressed: () => Navigator.of(ctx).pop(true),
-//                                       ),
-//                                     ],
-//                                   );
-//                                 },
-//                               );
-//
-//                               if (confirm == true) {
-//                                 await birthdayBox.deleteAt(index);
-//                                 setState(() {}); // Refresh UI after deletion
-//                               }
-//                             },
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   );
-//
-//                 },
-//               );
-//             },
-//           ),
-//         ),]),
-//         floatingActionButton: FloatingActionButton(
-//           onPressed: _showAddBirthdayDialog,
-//           child: const Icon(Icons.add),
-//         ),
-//       );
-//   }
-// }
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:intl/intl.dart';
+import 'package:shimmer/shimmer.dart';
+
+import '../model/birthday.dart';
+import '../provider/theme_provider.dart';
+import '../theme/head_color.dart';
+import '../utils/calculate_age.dart' as age_utils;
+import '../utils/getZodaicSign.dart';
+import '../utils/notificationScheduling_service.dart';
+import '../utils/notification_checker.dart';
+import '../widget/add_birthday_dialouge.dart' as addDialog;
+import '../widget/custom_app_drawer.dart';
+import '../widget/custom_appbar.dart';
+import '../widget/edit_birthday_dialouge.dart' as editDialog;
+import 'birthday_detail_page.dart';
+
+enum BirthdayFilterOption {
+  all,
+  today,
+  thisMonth,
+  customize,
+}
+
+class HomeScreen extends ConsumerStatefulWidget {
+  final Box<Birthday> birthdayBox;
+  const HomeScreen({Key? key, required this.birthdayBox}) : super(key: key);
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late Box<Birthday> birthdayBox;
+
+  // Selected filter and customized month
+  BirthdayFilterOption selectedFilter = BirthdayFilterOption.all;
+  int? selectedCustomMonth; // 1 = January ... 12 = December
+
+  final List<String> monthNames = const [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    birthdayBox = widget.birthdayBox;
+
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.white,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+    );
+
+    NotificationService.initializeService(); // Initialize notifications
+    checkForNotifications(birthdayBox); // Reschedule missed notifications
+  }
+
+  bool isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year && date.month == now.month && date.day == now.day;
+  }
+
+  List<Birthday> getFilteredBirthdays() {
+    final allBirthdays = birthdayBox.values.toList();
+    final now = DateTime.now();
+
+    switch (selectedFilter) {
+      case BirthdayFilterOption.today:
+        return allBirthdays.where((b) {
+          final bday = DateFormat('MM-dd').format(b.birthDate);
+          final today = DateFormat('MM-dd').format(now);
+          return bday == today;
+        }).toList();
+
+      case BirthdayFilterOption.thisMonth:
+        return allBirthdays.where((b) => b.birthDate.month == now.month).toList();
+
+      case BirthdayFilterOption.customize:
+        if (selectedCustomMonth == null) return [];
+        return allBirthdays.where((b) => b.birthDate.month == selectedCustomMonth).toList();
+
+      case BirthdayFilterOption.all:
+      default:
+        return allBirthdays;
+    }
+  }
+
+  Future<void> _showEditBirthdayDialog(Birthday birthday, int index) async {
+    await editDialog.showEditBirthdayDialog(context, birthdayBox, index, birthday);
+    setState(() {});
+
+    final updatedBirthday = birthdayBox.getAt(index);
+    if (updatedBirthday != null) {
+      await NotificationService.cancelReminder(birthday);
+      await NotificationService.scheduleReminder(updatedBirthday);
+    }
+  }
+
+  Future<void> _showAddBirthdayDialog() async {
+    final previousLength = birthdayBox.length;
+    await addDialog.AddBirthdayDialog.showAddBirthdayDialog(context, birthdayBox);
+
+    if (birthdayBox.length > previousLength) {
+      final newBirthday = birthdayBox.getAt(birthdayBox.length - 1);
+      if (newBirthday != null) {
+        await NotificationService.scheduleReminder(newBirthday);
+        setState(() {});
+      }
+    }
+  }
+
+  Widget _buildLeadingWidget(Birthday birthday) {
+    if (birthday.imagePath != null &&
+        birthday.imagePath!.isNotEmpty &&
+        File(birthday.imagePath!).existsSync()) {
+      return CircleAvatar(
+        radius: 28.r,
+        backgroundImage: FileImage(File(birthday.imagePath!)),
+      );
+    } else {
+      final emoji = getZodiacSign(birthday.birthDate);
+      return CircleAvatar(
+        radius: 28.r,
+        backgroundColor: HeadColor.secondary,
+        child: Text(
+          emoji,
+          style: TextStyle(fontSize: 28.sp),
+        ),
+      );
+    }
+  }
+
+  // Show month picker popup immediately after selecting customize
+  void _onFilterChanged(BirthdayFilterOption? newValue) async {
+    if (newValue == null) return;
+    if (newValue == BirthdayFilterOption.customize) {
+      // Open PopupMenuButton programmatically (hacky way: use a key or showDialog)
+      final selectedMonth = await showMenu<int>(
+        context: context,
+        position: RelativeRect.fromLTRB(
+          100.w,
+          MediaQuery.of(context).size.height - 200.h,
+          100.w,
+          100.h,
+        ),
+        items: List.generate(12, (index) {
+          return PopupMenuItem<int>(
+            value: index + 1,
+            child: Text(monthNames[index], style: TextStyle(fontSize: 16.sp)),
+          );
+        }),
+      );
+
+      if (selectedMonth != null) {
+        setState(() {
+          selectedFilter = newValue;
+          selectedCustomMonth = selectedMonth;
+        });
+      } else {
+        // If user cancels popup, revert to previous filter (default all)
+        setState(() {
+          selectedFilter = BirthdayFilterOption.all;
+          selectedCustomMonth = null;
+        });
+      }
+    } else {
+      setState(() {
+        selectedFilter = newValue;
+        selectedCustomMonth = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredBirthdays = getFilteredBirthdays();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        //text color: Theme.of(context).textTheme.bodyText1?.color,
+      // extendBodyBehindAppBar: true,
+      appBar: const CustomAppBar(
+        title: 'Home',
+        backgroundColor: HeadColor.secondary,
+      ),
+      drawer:  CustomAppDrawer(
+        birthdayBox: Hive.box<Birthday>('birthdays'),
+      ),
+     // backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          SizedBox(height: 24.h),
+
+          //Dropdownmenu
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Dynamic width based on selected filter
+              Container(
+                width: selectedFilter == BirthdayFilterOption.customize ? 150.w : 260.w,
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 1.h),
+                decoration: BoxDecoration(
+                  color: HeadColor.background(context), // force white in both
+                  border: Border.all(color: HeadColor.secondary, width: 1.5.w),
+                  borderRadius: BorderRadius.circular(20.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 6.r,
+                      offset: Offset(0, 3.h),
+                    ),
+                  ],
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<BirthdayFilterOption>(
+                    value: selectedFilter,
+                    isExpanded: true,
+                    icon: Icon(Icons.arrow_drop_down, color: HeadColor.secondary, size: 24.sp),
+                    style: TextStyle(
+                      color: HeadColor.text(context),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16.sp,
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+
+                        value: BirthdayFilterOption.all,
+                        child: Text('All Birthdays'),
+                      ),
+                      const DropdownMenuItem(
+                        value: BirthdayFilterOption.today,
+                        child: Text('Today\'s Birthdays'),
+                      ),
+                      const DropdownMenuItem(
+                        value: BirthdayFilterOption.thisMonth,
+                        child: Text('This Month'),
+                      ),
+                      const DropdownMenuItem(
+                        value: BirthdayFilterOption.customize,
+                        child: Text('Customize'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          selectedFilter = value;
+                          if (value != BirthdayFilterOption.customize) {
+                            selectedCustomMonth = null;
+                          }
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+
+              SizedBox(width: 16.w),
+
+              // Month selector button (only visible on customize)
+              if (selectedFilter == BirthdayFilterOption.customize)
+                OutlinedButton(
+                  onPressed: () async {
+                    final pickedMonth = await showDialog<int>(
+                      context: context,
+                      builder: (ctx) {
+                        return SimpleDialog(
+                          title: Text('Select Month', style: TextStyle(fontSize: 18.sp)),
+                          children: List.generate(12, (index) {
+                            final monthName = monthNames[index];
+                            return SimpleDialogOption(
+                              child: Text(monthName, style: TextStyle(fontSize: 16.sp)),
+                              onPressed: () => Navigator.pop(ctx, index + 1),
+                            );
+                          }),
+                        );
+                      },
+                    );
+
+                    if (pickedMonth != null) {
+                      setState(() {
+                        selectedCustomMonth = pickedMonth;
+                      });
+                    }
+                  },
+                  child: Text(
+                    selectedCustomMonth != null
+                        ? monthNames[selectedCustomMonth! - 1]
+                        : 'Select Month',
+                    style: TextStyle(color: HeadColor.secondary, fontSize: 16.sp),
+                  ),
+                ),
+            ],
+          ),
+
+          // Your existing birthday list view but filtered
+          Expanded(
+            child: filteredBirthdays.isEmpty
+                ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    selectedFilter == BirthdayFilterOption.customize && selectedCustomMonth != null
+                        ? 'No birthdays for ${monthNames[selectedCustomMonth! - 1]}'
+                        : selectedFilter == BirthdayFilterOption.thisMonth
+                        ? 'No birthdays this month'
+                        : selectedFilter == BirthdayFilterOption.today
+                        ? 'No birthdays today'
+                        : 'No birthdays yet.',
+                    style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
+                  ),
+                  SizedBox(height: 10.h),
+                  Icon(Icons.sentiment_dissatisfied, size: 40.sp, color: Colors.grey),
+                ],
+              ),
+            )
+                : ListView.builder(
+              itemCount: filteredBirthdays.length,
+              itemBuilder: (_, index) {
+                final birthday = filteredBirthdays[index];
+                final boxIndex = birthdayBox.values.toList().indexOf(birthday);
+                if (birthday == null) return const SizedBox.shrink();
+
+                final bool isYearKnown = birthday.birthDate.year != 1900;
+                final age = age_utils.calculateAge(birthday.birthDate, isYearKnown);
+                final zodiacSymbol = getZodiacSign(birthday.birthDate);
+                final zodiacName = getZodiacName(
+                  birthday.birthDate.month,
+                  birthday.birthDate.day,
+                );
+
+                final bool yearKnown = birthday.birthYear != null;
+
+                final birthDateStr = yearKnown
+                    ? DateFormat.yMMMMd().format(birthday.birthDate)
+                    : DateFormat.MMMd().format(birthday.birthDate);
+
+                final bool isBirthdayToday = isToday(birthday.birthDate);
+
+                Widget listTileContent = InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BirthdayDetailPage(
+                          birthdayKey: birthday.key as int,
+                          onDelete: () {
+                            Hive.box<Birthday>('birthdays').delete(birthday.key);
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  child: ListTile(
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                    leading: Stack(
+                      children: [
+                        _buildLeadingWidget(birthday),
+                        if (isBirthdayToday)
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Icon(Icons.cake, color: Colors.red.shade700, size: 25.sp),
+                          ),
+                      ],
+                    ),
+                    title: Text(
+                      birthday.name,
+                      style: TextStyle(
+                        color: HeadColor.text(context),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18.sp,
+                      ),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          birthDateStr,
+                          style: TextStyle(color: HeadColor.text(context), fontSize: 14.sp),
+                        ),
+                      ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.edit, color: HeadColor.secondary, size: 22.sp),
+                          onPressed: () => _showEditBirthdayDialog(birthday, boxIndex),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.delete, color: HeadColor.error, size: 22.sp),
+                          onPressed: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                backgroundColor: HeadColor.background(context),
+                                title: Text('Delete Birthday', style: TextStyle(color: HeadColor.text(context), fontSize: 18.sp)),
+                                content: Text('Delete ${birthday.name}?', style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp)),
+                                actions: [
+                                  TextButton(
+                                    style: TextButton.styleFrom(backgroundColor: HeadColor.secondary),
+                                    child: Text('Cancel', style: TextStyle(color: Colors.red, fontSize: 15.sp)),
+                                    onPressed: () => Navigator.of(ctx).pop(false),
+                                  ),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(backgroundColor: HeadColor.secondary),
+                                    child: Text('Delete', style: TextStyle(fontSize: 15.sp, color: HeadColor.text(context))),
+                                    onPressed: () => Navigator.of(ctx).pop(true),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              await birthdayBox.deleteAt(boxIndex);
+                              await NotificationService.cancelReminder(birthday);
+                              setState(() {});
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+
+                final double tileHeight = 88.h;
+
+                Widget card;
+
+                if (isBirthdayToday) {
+                  card = Card(
+                    margin: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Shimmer.fromColors(
+                            period: const Duration(milliseconds: 7000),
+                            baseColor: Colors.pink.shade200.withOpacity(0.6),
+                            highlightColor: Colors.yellowAccent.shade400,
+                            child: Container(
+                              height: tileHeight - 12.h,
+                              decoration: BoxDecoration(
+                                color: Colors.yellow.shade100,
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: Opacity(
+                            opacity: 0.3,
+                            child: Image.asset(
+                              'assets/images/glitter.gif',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        listTileContent,
+                      ],
+                    ),
+                  );
+                } else {
+                  card = Card(
+                    color: HeadColor.card(context),
+                    margin: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                    child: listTileContent,
+                  );
+                }
+
+                return card;
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: HeadColor.secondary,
+        onPressed: _showAddBirthdayDialog,
+        child: Icon(Icons.add, color: Colors.white, size: 28.sp),
+      ),
+    );
+  }
+}

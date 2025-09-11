@@ -5,13 +5,14 @@ plugins {
 }
 
 android {
+
     namespace 'com.example.birthbuddy'
-    compileSdk = 35 // ✅ Required for flutter_local_notifications
+    compileSdk = 35 // Required for flutter_local_notifications
 
     defaultConfig {
         applicationId "com.example.birthbuddy"
-        minSdk = 21
-        targetSdk = 35
+        minSdk = 23
+        targetSdk = 33
         versionCode 1
         versionName "1.0"
         multiDexEnabled true // ✅ Needed for large method count

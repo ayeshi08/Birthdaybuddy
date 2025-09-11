@@ -1,143 +1,475 @@
-import 'package:flutter/cupertino.dart';
+// import 'dart:io';
+//
+// import 'package:flutter/material.dart';
+// import 'package:flutter_screenutil/flutter_screenutil.dart';
+// import 'package:hive/hive.dart';
+// import 'package:intl/intl.dart';
+//
+// import '../Theme/head_color.dart';
+// import '../model/birthday.dart';
+// import '../model/reminder.dart';
+// import '../utils/image_picker.dart';
+// import '../utils/notificationScheduling_service.dart';
+//
+// Future<void> showAddBirthdayDialog(BuildContext context, Box<Birthday> birthdayBox) async {
+//   final _formKey = GlobalKey<FormState>();
+//   String name = '';
+//   DateTime? birthDate;
+//   bool isYearKnown = false;
+//   TimeOfDay notifyTime = TimeOfDay(hour: 9, minute: 0);
+//   NotifyOption _selectedOption = NotifyOption.oneHourBefore;
+//   String? imagePath;
+//   List<Reminder> customReminders = [];
+//
+//   await showDialog(
+//     context: context,
+//     builder: (ctx) {
+//       return StatefulBuilder(
+//         builder: (ctx, setState) {
+//           return AlertDialog(
+//             title: Text('Add Birthday', style: TextStyle(color: HeadColor.text, fontSize: 20.sp)),
+//             backgroundColor: HeadColor.background,
+//             content: Form(
+//               key: _formKey,
+//               child: SingleChildScrollView(
+//                 child: Column(
+//                   mainAxisSize: MainAxisSize.min,
+//                   children: [
+//                     if (imagePath != null)
+//                       CircleAvatar(
+//                         radius: 40.r,
+//                         backgroundImage: FileImage(File(imagePath!)),
+//                       )
+//                     else
+//                       CircleAvatar(
+//                         radius: 40.r,
+//                         backgroundColor: HeadColor.secondary,
+//                         child: Icon(Icons.person, size: 40.sp, color: Colors.white),
+//                       ),
+//                     SizedBox(height: 10.h),
+//                     TextButton.icon(
+//                       icon: Icon(Icons.image, size: 20.sp),
+//                       label: Text('Pick Image', style: TextStyle(fontSize: 16.sp)),
+//                       onPressed: () async {
+//                         final pickedPath = await pickAndSaveImage();
+//                         if (pickedPath != null) {
+//                           setState(() => imagePath = pickedPath);
+//                         }
+//                       },
+//                     ),
+//                     TextFormField(
+//                       decoration: InputDecoration(
+//                         labelText: 'Name',
+//                         labelStyle: TextStyle(color: HeadColor.text, fontSize: 16.sp),
+//                         enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: HeadColor.text)),
+//                       ),
+//                       style: TextStyle(color: HeadColor.text, fontSize: 16.sp),
+//                       validator: (val) => val == null || val.isEmpty ? 'Enter name' : null,
+//                       onChanged: (val) => name = val,
+//                     ),
+//                     SizedBox(height: 10.h),
+//                     Row(
+//                       children: [
+//                         Checkbox(
+//                           value: isYearKnown,
+//                           onChanged: (val) {
+//                             setState(() => isYearKnown = val ?? true);
+//                           },
+//                         ),
+//                         Text('Year Known', style: TextStyle(color: HeadColor.text, fontSize: 16.sp)),
+//                       ],
+//                     ),
+//                     ElevatedButton(
+//                       style: ElevatedButton.styleFrom(
+//                         backgroundColor: HeadColor.secondary,
+//                         foregroundColor: HeadColor.text,
+//                       ),
+//                       onPressed: () async {
+//                         final now = DateTime.now();
+//                         final pickedDate = await showDatePicker(
+//                           context: context,
+//                           initialDate: birthDate ?? now,
+//                           firstDate: DateTime(1900),
+//                           lastDate: DateTime(now.year + 10),
+//                         );
+//                         if (pickedDate != null) {
+//                           setState(() => birthDate = pickedDate);
+//                         }
+//                       },
+//                       child: Text(
+//                         birthDate == null
+//                             ? 'Select Birth Date'
+//                             : isYearKnown
+//                             ? 'Birth Date: ${DateFormat.yMMMd().format(birthDate!)}'
+//                             : 'Birth Date: ${DateFormat.MMMd().format(birthDate!)}',
+//                         style: TextStyle(fontSize: 15.sp),
+//                       ),
+//                     ),
+//                     SizedBox(height: 15.h),
+//                     Text('Notify me:', style: TextStyle(color: HeadColor.text, fontSize: 16.sp)),
+//                     RadioListTile<NotifyOption>(
+//                       activeColor: HeadColor.secondary,
+//                       title: Text('Before 1 hour', style: TextStyle(color: HeadColor.text, fontSize: 15.sp)),
+//                       value: NotifyOption.oneHourBefore,
+//                       groupValue: _selectedOption,
+//                       onChanged: (val) => setState(() => _selectedOption = val!),
+//                     ),
+//                     RadioListTile<NotifyOption>(
+//                       activeColor: HeadColor.secondary,
+//                       title: Text('Before 1 day', style: TextStyle(color: HeadColor.text, fontSize: 15.sp)),
+//                       value: NotifyOption.oneDayBefore,
+//                       groupValue: _selectedOption,
+//                       onChanged: (val) => setState(() => _selectedOption = val!),
+//                     ),
+//                     RadioListTile<NotifyOption>(
+//                       activeColor: HeadColor.secondary,
+//                       title: Text('Custom', style: TextStyle(color: HeadColor.text, fontSize: 15.sp)),
+//                       value: NotifyOption.custom,
+//                       groupValue: _selectedOption,
+//                       onChanged: (val) => setState(() => _selectedOption = val!),
+//                     ),
+//                     if (_selectedOption == NotifyOption.custom) ...[
+//                       Column(
+//                         children: customReminders.map((r) {
+//                           return ListTile(
+//                             title: Text(
+//                               '${DateFormat('MMM dd').format(r.date)} at ${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}',
+//                               style: TextStyle(color: HeadColor.text),
+//                             ),
+//                             trailing: IconButton(
+//                               icon: Icon(Icons.delete, color: Colors.redAccent),
+//                               onPressed: () {
+//                                 setState(() => customReminders.remove(r));
+//                               },
+//                             ),
+//                           );
+//                         }).toList(),
+//                       ),
+//
+//                       TextButton.icon(
+//                         onPressed: () async {
+//                           final pickedDate = await showDatePicker(
+//                             context: context,
+//                             initialDate: DateTime.now(),
+//                             firstDate: DateTime(2000),
+//                             lastDate: DateTime(2100),
+//                           );
+//                           if (pickedDate != null) {
+//                             final pickedTime = await showTimePicker(
+//                               context: context,
+//                               initialTime: TimeOfDay.now(),
+//                             );
+//                             if (pickedTime != null) {
+//                               setState(() {
+//                                 customReminders.add(Reminder(
+//                                   date: pickedDate,
+//                                   hour: pickedTime.hour,
+//                                   minute: pickedTime.minute,
+//                                 ));
+//                               });
+//                             }
+//                           }
+//                         },
+//                         icon: Icon(Icons.add, color: HeadColor.secondary,size: 22.sp,),
+//                         label: Text("Add Custom Reminder", style: TextStyle(color: HeadColor.secondary,fontWeight: FontWeight.w900)),
+//                       ),
+//                     ],
+//                   ],
+//                 ),
+//               ),
+//             ),
+//             actions: [
+//               TextButton(
+//                 onPressed: () => Navigator.of(ctx).pop(),
+//                 child: Text('Cancel', style: TextStyle(color: HeadColor.text)),
+//               ),
+//               ElevatedButton(
+//                 style: ElevatedButton.styleFrom(
+//                   backgroundColor: HeadColor.secondary,
+//                   foregroundColor: HeadColor.text,
+//                 ),
+//                 onPressed: () async {
+//                   if (_formKey.currentState!.validate()) {
+//                     if (birthDate == null) {
+//                       ScaffoldMessenger.of(context).showSnackBar(
+//                         const SnackBar(content: Text('Please select birth date')),
+//                       );
+//                       return;
+//                     }
+//
+//                     final birthTime = DateTime(
+//                       birthDate!.year,
+//                       birthDate!.month,
+//                       birthDate!.day,
+//                       0,
+//                       0,
+//                     );
+//
+//                     final List<int> selectedOptions = [];
+//
+//                     if (_selectedOption == NotifyOption.multiple) {
+//                       // Let user define multiple options — implement later if UI supports it
+//                       selectedOptions.addAll([
+//                         NotifyOption.oneHourBefore.index,
+//                         NotifyOption.oneDayBefore.index,
+//                       ]);
+//                     } else {
+//                       selectedOptions.add(_selectedOption.index);
+//                     }
+//
+//                     final birthday = Birthday(
+//                       name: name,
+//                       birthDate: birthDate!,
+//                       birthTime: birthTime,
+//                       imagePath: imagePath,
+//                       birthYear: isYearKnown ? birthDate!.year : null,
+//                       notifyOptionIndexes: selectedOptions,
+//                       customReminders: _selectedOption == NotifyOption.custom && customReminders.isNotEmpty
+//                           ? customReminders
+//                           : null,
+//                     );
+//
+//
+//                     await birthdayBox.add(birthday);
+//                     await NotificationService.scheduleReminder(birthday);
+//                     Navigator.of(ctx).pop();
+//                   }
+//                 },
+//                 child: Text('Add', style: TextStyle(fontSize: 16.sp)),
+//               ),
+//             ],
+//           );
+//         },
+//       );
+//     },
+//   );
+// }
+//
+// enum NotifyOption { oneHourBefore, oneDayBefore, custom, multiple }
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../theme/head_color.dart';
 import '../model/birthday.dart';
-import '../utils/notification_helper.dart';
+import '../model/reminder.dart';
+import '../utils/image_picker.dart';
+import '../utils/notificationScheduling_service.dart';
 
-Future<void> showAddBirthdayDialog(BuildContext context) async {
-  final birthdayBox = Hive.box<Birthday>('birthdays');
-  final nameController = TextEditingController();
-  DateTime? selectedDate;
+class AddBirthdayDialog extends StatefulWidget {
+  final Box<Birthday> birthdayBox;
 
-  // Add a variable to hold user selection for notifyBefore
-  Duration? notifyBefore = Duration(hours: 1); // default
-  Duration customDuration = Duration(hours: 1); // for custom selection
+  const AddBirthdayDialog({Key? key, required this.birthdayBox}) : super(key: key);
 
-  final Map<String, Duration?> notifyOptions = {
-    '1 hour before': Duration(hours: 1),
-    '1 day before': Duration(days: 1),
-    'Custom': null,
-  };
-  String selectedNotifyOption = '1 hour before';
+  static Future<void> showAddBirthdayDialog(BuildContext context, Box<Birthday> birthdayBox) {
+    return showDialog(
+      context: context,
+      builder: (_) => AddBirthdayDialog(birthdayBox: birthdayBox),
+    );
+  }
 
-  await showDialog(
-    context: context,
-    builder: (context) {
-      return StatefulBuilder(  // Use StatefulBuilder to update dropdown state inside dialog
-        builder: (context, setState) {
-          return AlertDialog(
-            title: const Text("Add Birthday"),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+  @override
+  _AddBirthdayDialogState createState() => _AddBirthdayDialogState();
+}
+
+class _AddBirthdayDialogState extends State<AddBirthdayDialog> {
+  final _formKey = GlobalKey<FormState>();
+  String name = '';
+  DateTime? birthDate;
+  bool isYearKnown = false;
+  String? imagePath;
+  Set<NotifyOption> selectedNotifyOptions = {NotifyOption.oneHourBefore};
+  List<Reminder> customReminders = [];
+
+  @override
+  void initState() {
+    super.initState();
+    imagePath = null;
+  }
+
+  Future<void> _selectImage() async {
+    final picked = await pickAndSaveImage();
+    if (picked != null) setState(() => imagePath = picked);
+  }
+
+  Future<void> _selectBirthDate() async {
+    final now = DateTime.now();
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: birthDate ?? now,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(now.year + 5),
+      builder: (ctx, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: ColorScheme.light(
+            primary: HeadColor.secondary,
+            onPrimary: Colors.white,
+            onSurface: Colors.black,
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (selected != null) setState(() => birthDate = selected);
+  }
+
+  Future<void> _onAddPressed() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (birthDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Please select birth date")));
+      return;
+    }
+
+    final birthday = Birthday(
+      name: name,
+      birthDate: DateTime(birthDate!.year, birthDate!.month, birthDate!.day),
+      birthYear: isYearKnown ? birthDate!.year : null,
+      birthTime: DateTime(
+        birthDate!.year,
+        birthDate!.month,
+        birthDate!.day,
+        0,
+        0,
+      ), // Invisible default time
+      imagePath: imagePath,
+      notifyOptionIndexes: selectedNotifyOptions.map((e) => e.index).toList(),
+      customReminders: customReminders.isNotEmpty ? customReminders : null,
+      notificationId: 0,
+    );
+
+    await widget.birthdayBox.add(birthday);
+    await NotificationService.scheduleReminder(birthday);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: HeadColor.background(context),
+      title: Text('Add Birthday', style: TextStyle(color: HeadColor.text(context))),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              // Avatar
+              GestureDetector(
+                onTap: _selectImage,
+                child: CircleAvatar(
+                  radius: 40.r,
+                  backgroundImage: imagePath != null ? FileImage(File(imagePath!)) : null,
+                  backgroundColor: HeadColor.secondary,
+                  child: imagePath == null
+                      ? Icon(Icons.person, size: 40.sp, color: Colors.white)
+                      : null,
+                ),
+              ),
+              SizedBox(height: 12.h),
+
+              // Name
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Name'),
+                style: TextStyle(color: HeadColor.text(context)),
+                onChanged: (val) => name = val,
+                validator: (val) => val == null || val.isEmpty ? 'Enter a name' : null,
+              ),
+              SizedBox(height: 12.h),
+
+              // Birthdate Button
+              // Birthdate Button
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: HeadColor.secondary,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: _selectBirthDate,
+                child: Text(
+                  birthDate == null
+                      ? 'Select Birth Date'
+                      : isYearKnown
+                      ? ' ${DateFormat('MMM d, y').format(birthDate!)}'
+                      : '${DateFormat('MMM d').format(birthDate!)}',
+                  style: TextStyle(fontSize: 15.sp),
+                ),
+              ),
+
+              SizedBox(height: 8.h),
+
+              // Year Known Toggle
+              Row(
                 children: [
-                  TextField(
-                    controller: nameController,
-                    decoration: const InputDecoration(labelText: 'Name'),
-                  ),
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () async {
-                      final date = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.now(),
-                        firstDate: DateTime(1900),
-                        lastDate: DateTime(2100),
-                      );
-                      if (date != null) {
-                        selectedDate = date;
-                        setState(() {});  // Update UI if you want to show selected date
-                      }
-                    },
-                    child: Text(selectedDate == null
-                        ? "Select Birth Date"
-                        : "Birth Date: ${selectedDate!.toLocal()}".split(' ')[0]),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Dropdown for notification timing
-                  DropdownButton<String>(
-                    value: selectedNotifyOption,
-                    items: notifyOptions.keys.map((option) {
-                      return DropdownMenuItem<String>(
-                        value: option,
-                        child: Text(option),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedNotifyOption = value!;
-                        if (value == 'Custom') {
-                          notifyBefore = customDuration;
-                        } else {
-                          notifyBefore = notifyOptions[value];
-                        }
-                      });
-                    },
-                  ),
-
-                  // Optional: Add UI for custom input if notifyBefore is null (custom)
-                  if (selectedNotifyOption == 'Custom')
-                    Column(
-                      children: [
-                        const SizedBox(height: 10),
-                        const Text("Notify me before:", style: TextStyle(fontWeight: FontWeight.bold)),
-                        SizedBox(
-                          height: 150,
-                          child: CupertinoTimerPicker(
-                            mode: CupertinoTimerPickerMode.hm, // use hms for seconds too
-                            initialTimerDuration: const Duration(hours: 1),
-                            onTimerDurationChanged: (Duration newDuration) {
-                              setState(() {
-                                notifyBefore = newDuration; // ✅ this line is key
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-
+                  Checkbox(value: isYearKnown, onChanged: (v) => setState(() => isYearKnown = v ?? false)),
+                  Text('Year Known', style: TextStyle(color: HeadColor.text(context))),
                 ],
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text("Cancel"),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  if (nameController.text.isNotEmpty &&
-                      selectedDate != null &&
-                      notifyBefore != null) {
-                    final birthday = Birthday(
-                      name: nameController.text,
-                      birthDate: selectedDate!,
-                      reminderTime: selectedDate!, // We'll use this as base
-                      notifyBefore: notifyBefore!,
-                    );
+              SizedBox(height: 12.h),
 
-                    try {
-                      await birthdayBox.add(birthday);
-                      await scheduleBirthdayNotification(birthday);
-                    } catch (e) {
-                      print("Error adding birthday or scheduling notification: $e");
-                    }
-
-                    Navigator.of(context).pop(); // Close dialog
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please enter all details')),
-                    );
-                  }
+              // Notify Options
+              Text('Notify Me:', style: TextStyle(color: HeadColor.text(context))),
+              ...NotifyOption.values.where((o) => o != NotifyOption.multiple).map((option) => CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(option.name, style: TextStyle(color: HeadColor.text(context))),
+                value: selectedNotifyOptions.contains(option),
+                onChanged: (v) {
+                  setState(() {
+                    if (v == true) selectedNotifyOptions.add(option);
+                    else selectedNotifyOptions.remove(option);
+                  });
                 },
-                child: const Text("Add"),
-              ),
+                activeColor: HeadColor.secondary,
+                controlAffinity: ListTileControlAffinity.leading,
+              )),
+
+              // Custom reminders area
+              if (selectedNotifyOptions.contains(NotifyOption.custom))
+                Column(
+                  children: [
+                    ...customReminders.map((r) => ListTile(
+                      title: Text(
+                        '${DateFormat('MMM d').format(r.date)} at ${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}',
+                        style: TextStyle(color: HeadColor.text(context)),
+                      ),
+                      trailing: IconButton(icon: Icon(Icons.delete, color: Colors.red), onPressed: () => setState(() => customReminders.remove(r))),
+                    )),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final pickedDate = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime(1900),
+                          lastDate: DateTime(DateTime.now().year, 12, 31),
+
+                          //  lastDate: DateTime(DateTime.now().year + 5),
+                        );
+                        if (pickedDate != null) {
+                          final pickedTime = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+                          if (pickedTime != null) {
+                            setState(() => customReminders.add(Reminder(date: pickedDate, hour: pickedTime.hour, minute: pickedTime.minute)));
+                          }
+                        }
+                      },
+                      icon: Icon(Icons.add, color: HeadColor.secondary),
+                      label: Text('Add Reminder', style: TextStyle(color: HeadColor.secondary)),
+                    ),
+                  ],
+                ),
+
+              SizedBox(height: 12.h),
             ],
-          );
-        },
-      );
-    },
-  );
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel', style: TextStyle(fontSize: 16.sp,color: Colors.red.shade900,fontWeight: FontWeight.w700),)),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(backgroundColor: HeadColor.secondary, foregroundColor: Colors.white),
+          onPressed: _onAddPressed,
+          child: Text('Add', style: TextStyle(fontSize: 16.sp,color: Colors.white,),),
+        ),
+      ],
+    );
+  }
 }
+

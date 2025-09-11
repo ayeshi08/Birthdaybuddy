@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 class DurationAdapter extends TypeAdapter<Duration> {
   @override
-  final typeId = 1; // Unique ID for this adapter (different from Birthday's)
+  final int typeId = 2;
 
   @override
   Duration read(BinaryReader reader) {

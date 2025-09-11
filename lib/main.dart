@@ -1,79 +1,113 @@
-
+import 'dart:io';
+import 'package:birthbuddy/provider/theme_provider.dart';
 import 'package:birthbuddy/screen/splash_screen.dart';
 import 'package:birthbuddy/utils/duration_adapter.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hive_flutter/adapters.dart';
-import 'package:hive/hive.dart';
-import 'package:device_preview_plus/device_preview_plus.dart';
-import 'package:timezone/data/latest.dart' as tz;
-
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:birthbuddy/utils/birthday_notification.dart';
+import 'Theme/app_themes.dart';
 import 'model/birthday.dart';
+import 'model/reminder.dart';
+import 'screen/home_screen.dart';
 
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-FlutterLocalNotificationsPlugin();
 
-late Box<Birthday> birthdayBox;
-
-Future<void> main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  tz.initializeTimeZones();
 
+  // Make status bar transparent with dark icons (or light icons based on your background)
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent, // transparent status bar
+    statusBarIconBrightness: Brightness.dark, // icons color, change to light if background is dark
+  ));
+
+  // Initialize Hive and register adapters
   await Hive.initFlutter();
   Hive.registerAdapter(BirthdayAdapter());
   Hive.registerAdapter(DurationAdapter());
+  Hive.registerAdapter(ReminderAdapter());
 
-  // ✅ Fix corrupted entries (DEV ONLY)
-  //await Hive.deleteBoxFromDisk('birthdays');
 
+
+  // final appDocumentDir = await getApplicationDocumentsDirectory();
+  //
+  // Hive.init(appDocumentDir.path);
+  // Hive.registerAdapter(BirthdayAdapter());
+  // Hive.registerAdapter(ReminderAdapter());
+
+  // ⚠️ This will delete all existing data. Use only in development!
+ // await Hive.deleteBoxFromDisk('birthdays');
+
+  // ✅ Now open a clean box
+ // final birthdayBox = await Hive.openBox<Birthday>('birthdaysBox');
+  // Open the Hive box for birthdays
   final birthdayBox = await Hive.openBox<Birthday>('birthdays');
+  // await birthdayBox.clear(); // <-- This deletes all saved birthdays
+  // print('✅ Hive box cleared');
+  for (var b in birthdayBox.values) {
+    print('Startup load: ${b.name}, imagePath: ${b.imagePath}');
+    if (b.imagePath != null) {
+      print('Image exists at startup: ${File(b.imagePath!).existsSync()}');
+    }
+  }
 
-  // Initialize Notifications
-  const initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
-  const initializationSettings = InitializationSettings(android: initializationSettingsAndroid);
-  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  // Initialize Awesome Notifications
+  // AwesomeNotifications().createNotification(
+  //   content: NotificationContent(
+  //     id: 100,
+  //     channelKey: 'birthday_channel',
+  //     title: 'Birthday Reminder!',
+  //     body: 'Come celebrate 🎂',
+  //     notificationLayout: NotificationLayout.Default,
+  //     backgroundColor: Colors.purple.shade50, // IF you want non-white background
+  //     wakeUpScreen: true,
+  //     category: NotificationCategory.Reminder,
+  //
+  //   ),
+  // );
 
-  const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'birthday_channel',
-    'Birthday Notifications',
-    description: 'Reminders for birthdays',
-    importance: Importance.high,
-  );
 
-  await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-      ?.createNotificationChannel(channel);
+  // Ask for notification permission (Android 13+ and iOS)
+  AwesomeNotifications().isNotificationAllowed().then((isAllowed) async {
+    if (!isAllowed) {
+      await AwesomeNotifications().requestPermissionToSendNotifications();
+    }
+  });
 
-
+  // Run the app inside ScreenUtilInit
   runApp(
-    DevicePreview(
-      enabled: !kReleaseMode, // Disable in release mode
-      builder: (context) => MyApp(birthdayBox: birthdayBox),
+    ProviderScope(
+      child: ScreenUtilInit(
+        designSize: const Size(360, 690),
+        minTextAdapt: true,
+        builder: (context, child) {
+          return MyApp(birthdayBox: birthdayBox);
+        },
+      ),
     ),
   );
 }
 
-
-
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   final Box<Birthday> birthdayBox;
 
-  const MyApp({super.key, required this.birthdayBox});
+  const MyApp({Key? key, required this.birthdayBox}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(375, 812),
-      builder: (context, child) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(splashFactory: InkRipple.splashFactory),
-        home: firstScreen(),
-            //birthdayBox: birthdayBox),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeNotifierProvider);
+    return MaterialApp(
+      title: 'Birthday Buddy',
+
+      debugShowCheckedModeBanner: false,
+      theme: AppThemes.lightTheme,
+      darkTheme: AppThemes.darkTheme,
+      themeMode: themeMode,
+      home: SplashScreen(birthdayBox),
     );
   }
 }
-

@@ -1,100 +1,97 @@
-// import 'package:birthbuddy/screen/new.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_screenutil/flutter_screenutil.dart';
-// import 'home_screen.dart';
-//
-// class SplashScreen extends StatefulWidget {
-//   const SplashScreen({super.key});
-//
-//   @override
-//   State<SplashScreen> createState() => _SplashScreenState();
-// }
-//
-// class _SplashScreenState extends State<SplashScreen> {
-//   @override
-//   void initState() {
-//     super.initState();
-//     Future.delayed(const Duration(seconds: 5), () {
-//       Navigator.pushReplacement(
-//         context,
-//         MaterialPageRoute(builder: (_) => const Home()),
-//       );
-//     });
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: Colors.white,
-//       body: Center(
-//         child: Column(
-//           mainAxisAlignment: MainAxisAlignment.center,
-//           children: [
-//             // Logo
-//             SizedBox(
-//               width: 1.sh,
-//               height: 1.sh,
-//               child: Image.asset(
-//                 'assets/images/fawn.jpg',
-//                 fit: BoxFit.cover,
-//               ),
-//
-//             ),
-//
-//
-//             // App name
-//             // Loading indicator
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-// Destination Screen
 import 'package:birthbuddy/Theme/head_color.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hive/hive.dart';
+import 'package:lottie/lottie.dart';
+import 'package:animated_text_kit/animated_text_kit.dart';
 
-class DetailScreen extends StatelessWidget {
-  final String data;
-  final int num;
-  DetailScreen({required this.data , required this.num});
+import '../model/birthday.dart';
+import '../provider/splash_provider.dart';
+import 'home_screen.dart';
+
+class SplashScreen extends ConsumerWidget {
+  final Box<Birthday> birthdayBox;
+  const SplashScreen(this.birthdayBox, {Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final splashCompleted = ref.watch(splashProvider);
+
+    // Listen for splash complete state
+    ref.listen<bool>(splashProvider, (previous, next) {
+      if (next == true) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => HomeScreen(birthdayBox: birthdayBox)),
+        );
+      }
+    });
+
+    // Trigger splash delay
+    ref.read(splashProvider.notifier).completeSplash();
+
     return Scaffold(
-      appBar: AppBar(title: Text('Detail')),
-      body: Center(child:
-      Column(
+      body: Stack(
         children: [
-          Text(data),
-          Text(num as String),
+          // 🔮 Full-screen animated gradient background
+          Positioned.fill(
+            child: Lottie.asset(
+              'assets/images/splash.json', // Replace with particle or other animation if you want
+              fit: BoxFit.cover,
+              repeat: true,
+            ),
+          ),
+
+          // ✨ Foreground content (centered)
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // 🔠 Typing animation
+                AnimatedOpacity(
+                  opacity: splashCompleted ? 1.0 : 1.0,
+                  duration: const Duration(seconds: 1),
+                  child: DefaultTextStyle(
+                    style: TextStyle(
+                      fontSize: 36.sp,
+                      fontWeight: FontWeight.bold,
+                      color: HeadColor.secondary,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 8.0,
+                          color: HeadColor.primary,
+                          offset: Offset(2, 2),
+                        ),
+                      ],
+                    ),
+                    child: AnimatedTextKit(
+                      animatedTexts: [
+                        TypewriterAnimatedText(
+                          'BirthBuddy',
+                          speed: Duration(milliseconds: 130),
+                        ),
+                      ],
+                      totalRepeatCount: 1,
+                      isRepeatingAnimation: false,
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 10.h),
+
+                Text(
+                  "Never miss a birthday again",
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    color: HeadColor.secondary.withOpacity(0.8),
+                    fontWeight: FontWeight.w900,
+                  ),
+                )
+              ],
+            ),
+          ),
         ],
-      )),
-    );
-  }
-}
-
-class firstScreen extends StatelessWidget {
-  const firstScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('First Screen'),backgroundColor: AppConstant.appScendoryColor,),
-      body:
-      Center(
-        child: ElevatedButton(
-
-
-            onPressed: () {  Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => DetailScreen(data: 'Hello from previous screen!' , num: 5,),
-              ));},
-            child: Text('Go to Detail')),
       ),
     );
   }
 }
-

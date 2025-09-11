@@ -1,159 +1,265 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../Theme/head_color.dart';
 import '../model/birthday.dart';
-import '../utils/notification_helper.dart';
+import '../model/reminder.dart';
+import '../provider/birthday_form_provider.dart';
+import '../utils/image_picker.dart';
+import '../utils/notificationScheduling_service.dart';
 
-Future<void> showEditBirthdayDialog(
-    BuildContext context, Birthday birthday, int index) async {
-  final birthdayBox = Hive.box<Birthday>('birthdays');
-  final nameController = TextEditingController(text: birthday.name);
-  DateTime selectedDate = birthday.birthDate;
-  Duration notifyBefore = birthday.notifyBefore ?? Duration(hours: 1);
-  Duration? customDuration = notifyBefore;
+Future<bool?> showEditBirthdayDialog(
+    BuildContext context,
+    Box<Birthday> birthdayBox,
+    int birthdayKey,
+    Birthday originalBirthday,
+    )
+{
+  final form = BirthdayFormProvider();
+  form.initializeFromBirthday(originalBirthday);
 
-  String selectedNotifyOption = notifyBefore.inDays == 1
-      ? '1 day before'
-      : notifyBefore.inHours == 1
-      ? '1 hour before'
-      : 'Custom';
+  final _formKey = GlobalKey<FormState>();
 
-  final Map<String, Duration?> notifyOptions = {
-    '1 hour before': Duration(hours: 1),
-    '1 day before': Duration(days: 1),
-    'Custom': null,
-  };
-
-  await showDialog(
+  // ✅ FIX: Return the showDialog so we get the result in the detail screen
+  return showDialog<bool>(
     context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) {
-        return AlertDialog(
-          title: const Text("Edit Birthday"),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                ),
-                const SizedBox(height: 10),
-                ElevatedButton(
-                  onPressed: () async {
-                    final date = await showDatePicker(
-                      context: context,
-                      initialDate: selectedDate,
-                      firstDate: DateTime(1900),
-                      lastDate: DateTime(2100),
-                    );
-                    if (date != null) {
-                      setState(() => selectedDate = date);
-                    }
-                  },
-                  child: Text("Birth Date: ${selectedDate.toLocal()}".split(' ')[0]),
-                ),
-                const SizedBox(height: 10),
-                DropdownButton<String>(
-                  value: selectedNotifyOption,
-                  items: notifyOptions.keys.map((option) {
-                    return DropdownMenuItem<String>(
-                      value: option,
-                      child: Text(option),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedNotifyOption = value!;
-                      if (value == 'Custom') {
-                        notifyBefore = customDuration ?? Duration(hours: 1);
-                      } else {
-                        notifyBefore = notifyOptions[value]!;
-                        customDuration = null;
-                      }
-                    });
-                  },
-                ),
-                if (selectedNotifyOption == 'Custom')
-                  ElevatedButton(
-                    onPressed: () async {
-                      final pickedTime = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay(
-                          hour: notifyBefore.inHours % 24,
-                          minute: notifyBefore.inMinutes.remainder(60),
+    builder: (ctx) {
+      return ChangeNotifierProvider.value(
+        value: form,
+        child: Consumer<BirthdayFormProvider>(
+          builder: (context, form, _) {
+            return AlertDialog(
+              title: Text(
+                'Edit Birthday',
+                style: TextStyle(color: HeadColor.text(context), fontSize: 20.sp),
+              ),
+              backgroundColor: HeadColor.background(context),
+              content: Form(
+                key: _formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 40.r,
+                        backgroundImage: form.imagePath != null &&
+                            File(form.imagePath!).existsSync()
+                            ? FileImage(File(form.imagePath!))
+                            : null,
+                        child: form.imagePath == null
+                            ? Icon(Icons.person, size: 40.sp, color: Colors.white)
+                            : null,
+                      ),
+                      TextButton.icon(
+                        icon: Icon(Icons.image, color: HeadColor.secondary),
+                        label: Text('Pick Image', style: TextStyle(color: HeadColor.secondary)),
+                        onPressed: () async {
+                          final pickedPath = await pickAndSaveImage();
+                          if (pickedPath != null) {
+                            form.setImagePath(pickedPath);
+                          }
+                        },
+                      ),
+                      TextFormField(
+                        initialValue: form.name,
+                        decoration: InputDecoration(
+                          labelText: 'Name',
+                          labelStyle: TextStyle(color: HeadColor.text(context),
+                               fontSize: 16.sp),
                         ),
-                      );
-                      if (pickedTime != null) {
-                        setState(() {
-                          notifyBefore = Duration(
-                            hours: pickedTime.hour,
-                            minutes: pickedTime.minute,
-                          );
-                          customDuration = notifyBefore;
-                        });
-                      }
-                    },
-                    child: Text(
-                      "Custom Time: ${notifyBefore.inHours}h ${notifyBefore.inMinutes.remainder(60)}m",
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (nameController.text.isNotEmpty && selectedDate != null) {
-                  if (notifyBefore.inMinutes <= 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Notification time must be > 0')),
-                    );
-                    return;
-                  }
+                        style: TextStyle(color: HeadColor.text(context),
+                        ),
+                        validator: (val) =>
+                        val == null || val.isEmpty ? 'Enter name' : null,
+                        onChanged: (val) => form.setName(val),
+                      ),
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: form.isYearKnown,
+                            onChanged: (val) =>
+                                form.toggleYearKnown(val ?? false),
+                            activeColor: HeadColor.secondary,
+                          ),
+                          Text('Year Known', style: TextStyle(color: HeadColor.text(context),
+                          )),
+                        ],
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: HeadColor.secondary,
+                        ),
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: form.birthDate ?? DateTime.now(),
+                            firstDate: DateTime(1900),
+                            lastDate: DateTime(2100),
+                            builder: (context, child) {
+                              return Theme(
+                                data: Theme.of(context).copyWith(
+                                  colorScheme: ColorScheme.light(
+                                    primary: HeadColor.secondary,
+                                    onPrimary: Colors.white,
+                                    onSurface: HeadColor.text(context),
 
-                  try {
-                    print(
-                        'Updating: ${nameController.text}, notifyBefore: ${notifyBefore.inMinutes} minutes');
+                                ),
+                                  textButtonTheme: TextButtonThemeData(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: HeadColor.secondary,
+                                    ),
+                                  ),
+                                ),
+                                child: child!,
+                              );
+                            },
+                          );
+                          if (picked != null) {
+                            form.setBirthDate(picked);
+                          }
+                        },
+                        child: Text(
+                          form.birthDate == null
+                              ? 'Select Birth Date'
+                              : form.isYearKnown
+                              ? '${DateFormat('MMM d, y').format(form.birthDate!)}'
+                              : '${DateFormat('MMM d').format(form.birthDate!)}',
+                          style: TextStyle(color: Colors.white, fontSize: 15.sp),
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('Notify Me:', style: TextStyle(color: HeadColor.text(context),
+                        )),
+                      ),
+                      ...NotifyOption.values
+                          .where((option) => option != NotifyOption.multiple)
+                          .map((option) {
+                        return CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(option.name, style: TextStyle(color: HeadColor.text(context),
+                          )),
+                          value: form.selectedNotifyOptions.contains(option),
+                          onChanged: (val) =>
+                              form.toggleNotifyOption(option, val ?? false),
+                          activeColor: HeadColor.secondary,
+                        );
+                      }).toList(),
+                      if (form.selectedNotifyOptions.contains(NotifyOption.custom))
+                        Column(
+                          children: [
+                            ...form.customReminders.map((r) => ListTile(
+                              title: Text(
+                                '${DateFormat('MMM dd').format(r.date)} at ${r.hour}:${r.minute.toString().padLeft(2, '0')}',
+                                style: TextStyle(color: HeadColor.text(context),
+                                ),
+                              ),
+                              trailing: IconButton(
+                                icon: Icon(Icons.delete, color: Colors.red.shade900),
+                                onPressed: () => form.removeCustomReminder(r),
+                              ),
+                            )),
+                            TextButton.icon(
+                              icon: Icon(Icons.add,
+                                  color: HeadColor.secondary, size: 20.sp),
+                              label: Text('Add Reminder',
+                                  style: TextStyle(
+                                      color: HeadColor.secondary,
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w700)),
+                              onPressed: () async {
+                                final pickedDate = await showDatePicker(
+                                  context: context,
+                                  initialDate: DateTime.now(),
+                                  firstDate: DateTime(1900),
+                                  lastDate: DateTime(DateTime.now().year, 12, 31),
+                                );
+                                if (pickedDate != null) {
+                                  final pickedTime = await showTimePicker(
+                                    context: context,
+                                    initialTime: TimeOfDay.now(),
+                                  );
+                                  if (pickedTime != null) {
+                                    form.addCustomReminder(Reminder(
+                                      date: pickedDate,
+                                      hour: pickedTime.hour,
+                                      minute: pickedTime.minute,
+                                    ));
+                                  }
+                                }
+                              },
+                            )
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false), // return false
+                  child: Text('Cancel',
+                      style: TextStyle(
+                          color: Colors.red.shade900,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700)),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: HeadColor.secondary,
+                  ),
+                  onPressed: () async {
+                    if (!_formKey.currentState!.validate()) return;
+                    if (form.birthDate == null) return;
 
                     final updatedBirthday = Birthday(
-                      name: nameController.text,
-                      birthDate: selectedDate,
-                      reminderTime: selectedDate,
-                      notifyBefore: notifyBefore,
+                      name: form.name,
+                      birthDate: form.birthDate!,
+                      birthTime: DateTime(
+                        form.birthDate!.year,
+                        form.birthDate!.month,
+                        form.birthDate!.day,
+                        0,
+                        0,
+                      ),
+                      imagePath: form.imagePath,
+                      birthYear:
+                      form.isYearKnown ? form.birthDate!.year : null,
+                      notifyOptionIndexes: form.selectedNotifyOptions
+                          .map((e) => e.index)
+                          .toList(),
+                      customReminders: form.selectedNotifyOptions
+                          .contains(NotifyOption.custom)
+                          ? form.customReminders
+                          : null,
+                      notificationId: originalBirthday.notificationId,
                     );
 
-                    await birthdayBox.putAt(index, updatedBirthday);
+                    await NotificationService.cancelReminder(originalBirthday);
+                    await birthdayBox.put(birthdayKey, updatedBirthday);
 
-                    try {
-                      await scheduleBirthdayNotification(updatedBirthday);
-                    } catch (e) {
-                      print('Notification error: $e');
-                    }
+                    await NotificationService.scheduleReminder(updatedBirthday);
 
-                    Navigator.pop(context); // Close dialog
-                  } catch (e, stack) {
-                    print('Failed to update: $e');
-                    print(stack);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Failed to update: $e')),
-                    );
-                  }
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter all details')),
-                  );
-                }
-              },
-              child: const Text("Update"),
-            ),
-          ],
-        );
-      },
-    ),
+                    Navigator.of(ctx).pop(true); // ✅ return true
+                  },
+                  child: Text('Save',
+                      style: TextStyle(
+                          color: HeadColor.text(context),
+
+                          fontSize: 16.sp)),
+                ),
+              ],
+            );
+            //);
+          },
+        ),
+      );
+    },
   );
 }
