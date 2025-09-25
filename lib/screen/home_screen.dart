@@ -153,7 +153,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _onFilterChanged(BirthdayFilterOption? newValue) async {
     if (newValue == null) return;
     if (newValue == BirthdayFilterOption.customize) {
-      // Open PopupMenuButton programmatically (hacky way: use a key or showDialog)
       final selectedMonth = await showMenu<int>(
         context: context,
         position: RelativeRect.fromLTRB(
@@ -176,7 +175,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           selectedCustomMonth = selectedMonth;
         });
       } else {
-        // If user cancels popup, revert to previous filter (default all)
         setState(() {
           selectedFilter = BirthdayFilterOption.all;
           selectedCustomMonth = null;
@@ -194,32 +192,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final filteredBirthdays = getFilteredBirthdays();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        //text color: Theme.of(context).textTheme.bodyText1?.color,
-      // extendBodyBehindAppBar: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: const CustomAppBar(
         title: 'Home',
         backgroundColor: HeadColor.secondary,
       ),
-      drawer:  CustomAppDrawer(
+      drawer: CustomAppDrawer(
         birthdayBox: Hive.box<Birthday>('birthdays'),
       ),
-     // backgroundColor: Colors.white,
       body: Column(
         children: [
           SizedBox(height: 24.h),
 
-          //Dropdownmenu
+          // Dropdown menu
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Dynamic width based on selected filter
               Container(
                 width: selectedFilter == BirthdayFilterOption.customize ? 150.w : 260.w,
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 1.h),
                 decoration: BoxDecoration(
-                  color: HeadColor.background(context), // force white in both
+                  color: HeadColor.background(context),
                   border: Border.all(color: HeadColor.secondary, width: 1.5.w),
                   borderRadius: BorderRadius.circular(20.r),
                   boxShadow: [
@@ -242,7 +237,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     items: [
                       const DropdownMenuItem(
-
                         value: BirthdayFilterOption.all,
                         child: Text('All Birthdays'),
                       ),
@@ -275,7 +269,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
               SizedBox(width: 16.w),
 
-              // Month selector button (only visible on customize)
               if (selectedFilter == BirthdayFilterOption.customize)
                 OutlinedButton(
                   onPressed: () async {
@@ -311,7 +304,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
 
-          // Your existing birthday list view but filtered
           Expanded(
             child: filteredBirthdays.isEmpty
                 ? Center(
@@ -362,7 +354,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       context,
                       MaterialPageRoute(
                         builder: (_) => BirthdayDetailPage(
-                          birthdayKey: birthday.key as int,
+                          birthdayKey: birthday.key is int ? birthday.key as int : 0,
                           onDelete: () {
                             Hive.box<Birthday>('birthdays').delete(birthday.key);
                             Navigator.pop(context);
@@ -415,8 +407,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               context: context,
                               builder: (ctx) => AlertDialog(
                                 backgroundColor: HeadColor.background(context),
-                                title: Text('Delete Birthday', style: TextStyle(color: HeadColor.text(context), fontSize: 18.sp)),
-                                content: Text('Delete ${birthday.name}?', style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp)),
+                                title: Text(
+                                  'Delete Birthday',
+                                  style: TextStyle(color: HeadColor.text(context), fontSize: 18.sp),
+                                ),
+                                content: Text(
+                                  'Delete ${birthday.name}?',
+                                  style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
+                                ),
                                 actions: [
                                   TextButton(
                                     style: TextButton.styleFrom(backgroundColor: HeadColor.secondary),

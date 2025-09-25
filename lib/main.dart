@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:birthbuddy/provider/theme_provider.dart';
 import 'package:birthbuddy/screen/splash_screen.dart';
 import 'package:birthbuddy/utils/duration_adapter.dart';
+import 'package:birthbuddy/utils/notificationScheduling_service.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,6 +20,7 @@ import 'screen/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();  // Initialize Firebase
 
   // Make status bar transparent with dark icons (or light icons based on your background)
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
@@ -40,7 +43,7 @@ void main() async {
   // Hive.registerAdapter(ReminderAdapter());
 
   // ⚠️ This will delete all existing data. Use only in development!
- // await Hive.deleteBoxFromDisk('birthdays');
+ //await Hive.deleteBoxFromDisk('birthdays');
 
   // ✅ Now open a clean box
  // final birthdayBox = await Hive.openBox<Birthday>('birthdaysBox');
@@ -77,7 +80,8 @@ void main() async {
       await AwesomeNotifications().requestPermissionToSendNotifications();
     }
   });
-
+//
+  NotificationService.initializeService();
   // Run the app inside ScreenUtilInit
   runApp(
     ProviderScope(
@@ -104,9 +108,9 @@ class MyApp extends ConsumerWidget {
       title: 'Birthday Buddy',
 
       debugShowCheckedModeBanner: false,
-      theme: AppThemes.lightTheme,
-      darkTheme: AppThemes.darkTheme,
-      themeMode: themeMode,
+      theme: HeadThemes.lightTheme,      // 👈 your custom light theme
+      darkTheme: HeadThemes.darkTheme,   // 👈 your custom dark theme
+      themeMode: ThemeMode.system,  // Auto-switch
       home: SplashScreen(birthdayBox),
     );
   }

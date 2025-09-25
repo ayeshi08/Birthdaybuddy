@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "351523941613",
+    "project_id": "birthday-wishes-api",
+    "storage_bucket": "birthday-wishes-api.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:351523941613:android:b10cd462decd130e0730e4",
+        "android_client_info": {
+          "package_name": "com.example.birthbuddy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA99v3wBV_sqNFKJ0rbD2JbcbKzysl8Pt8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

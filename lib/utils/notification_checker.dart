@@ -15,9 +15,11 @@ Future<void> checkForNotifications(Box<Birthday> birthdayBox) async {
   for (var birthdayEntry in birthdays) {
     showBirthdayNotification(
       birthday: birthdayEntry,
-      today: today,
-      daysSinceLastOpen: daysSinceLastOpen,
+      today: DateTime.now(),
+      daysSinceLastOpen: 3,
+      theme: NotificationTheme.fun, // 👈 or get this from user settings
     );
+
 
   }
 

@@ -1,14 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hive/hive.dart';
 
+
+import 'package:hive/hive.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../Theme/head_color.dart';
 import '../model/birthday.dart';
 import '../provider/theme_provider.dart';
+import '../screen/feedback_screen.dart';
+import '../screen/gift_suggestion_screen.dart';
+import '../screen/help_screen.dart' hide HeadColor;
 import '../screen/home_screen.dart';
+import '../screen/notification_settings_screen.dart';
 import '../screen/wish_ideas_screen.dart';
-import '../theme/head_color.dart';
-import 'add_birthday_dialouge.dart';
+import '../utils/share_util.dart';
+
+
+
 
 /// 🔹 Custom Drawer Item Widget
 class CustomDrawerItem extends StatelessWidget {
@@ -27,6 +37,7 @@ class CustomDrawerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return ListTile(
       leading: Icon(icon, color: HeadColor.text(context)),
       title: Text(
@@ -82,11 +93,6 @@ class CustomAppDrawer extends ConsumerWidget {
             },
           ),
 
-          CustomDrawerItem(
-            birthdayBox: birthdayBox,
-            icon: Icons.notifications,
-            title: 'Notification Settings',
-          ),
           // Theme Toggle Row
           ListTile(
             leading: Icon(Icons.palette, color: HeadColor.text(context)),
@@ -105,16 +111,37 @@ class CustomAppDrawer extends ConsumerWidget {
             birthdayBox: birthdayBox,
             icon: Icons.share,
             title: 'Share App',
+            onTap: () {
+              shareApp();
+            },
           ),
           CustomDrawerItem(
             birthdayBox: birthdayBox,
             icon: Icons.help_outline,
             title: 'Help',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>  HelpPage(),
+                ),
+              );
+            },
           ),
           CustomDrawerItem(
             birthdayBox: birthdayBox,
             icon: Icons.feedback,
             title: 'Feedback',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>  FeedbackPage(),
+                ),
+              );
+            },
           ),
           CustomDrawerItem(
             birthdayBox: birthdayBox,
@@ -131,13 +158,30 @@ class CustomAppDrawer extends ConsumerWidget {
             },
           ),
 
+
           CustomDrawerItem(
             birthdayBox: birthdayBox,
             icon: Icons.card_giftcard,
             title: 'Gift Suggestions',
+            onTap: () {
+              Navigator.pop(context); // Close the drawer
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => GiftSuggestionsScreen()),
+              );
+            },
           ),
+
         ],
       ),
     );
   }
 }
+
+// void _shareApp(BuildContext context) {
+//   const String appUrl = 'https://play.google.com/store/apps/details?id=com.example.yourapp'; // Replace this
+//   Share.share(
+//     '🎉 Check out this awesome Birthday App!\nDownload it now: $appUrl',
+//     subject: 'Download the Birthday App!',
+//   );
+// }

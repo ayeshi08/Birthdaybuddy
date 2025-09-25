@@ -1,7 +1,7 @@
-import 'package:birthbuddy/model/reminder.dart';
-import 'package:hive/hive.dart';
+import 'package:hive/hive.dart'; // ✅ Import this before any annotation
+import 'reminder.dart'; // or 'package:birthbuddy/model/reminder.dart' if needed
 
-part 'birthday.g.dart';
+part 'birthday.g.dart'; // ✅ This must be here for Hive to generate the adapter
 
 @HiveType(typeId: 0)
 class Birthday extends HiveObject {
@@ -27,7 +27,10 @@ class Birthday extends HiveObject {
   final List<Reminder>? customReminders;
 
   @HiveField(7)
-  final int notificationId; // ✅ REQUIRED
+  final int notificationId;
+
+  @HiveField(8) // ✅ NEW: Add this field if you want to track notification toggling
+  final bool notificationsEnabled;
 
   Birthday({
     required this.name,
@@ -37,7 +40,8 @@ class Birthday extends HiveObject {
     this.birthYear,
     required this.notifyOptionIndexes,
     this.customReminders,
-    required this.notificationId, // ✅ ADD THIS WHEN CREATING
+    required this.notificationId,
+    this.notificationsEnabled = true,
   });
 
   Birthday copyWith({
@@ -49,6 +53,7 @@ class Birthday extends HiveObject {
     List<int>? notifyOptionIndexes,
     List<Reminder>? customReminders,
     int? notificationId,
+    bool? notificationsEnabled,
   }) {
     return Birthday(
       name: name ?? this.name,
@@ -59,10 +64,13 @@ class Birthday extends HiveObject {
       notifyOptionIndexes: notifyOptionIndexes ?? this.notifyOptionIndexes,
       customReminders: customReminders ?? this.customReminders,
       notificationId: notificationId ?? this.notificationId,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     );
   }
-
-// Add getters and scheduling logic here as before...
 }
-
-enum NotifyOption { oneHourBefore, oneDayBefore, custom, multiple }
+enum NotifyOption {
+  oneHourBefore,
+  oneDayBefore,
+  custom,
+  multiple,
+}
