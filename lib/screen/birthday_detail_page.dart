@@ -44,7 +44,8 @@ class BirthdayDetailPage extends ConsumerWidget {
     }
 
     final isYearKnown = birthday.birthYear != null;
-    final age = calculateAge(birthday.birthDate, isYearKnown) ?? '--';
+    final age = calculateAgeDetailed(birthday.birthDate, isYearKnown);
+
     final zodiacSymbol = getZodiacSign(birthday.birthDate);
     final zodiacName = getZodiacName(birthday.birthDate.month, birthday.birthDate.day);
     final customReminders = birthday.customReminders ?? [];

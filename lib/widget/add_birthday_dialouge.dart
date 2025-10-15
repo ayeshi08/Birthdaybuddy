@@ -318,7 +318,9 @@ class _AddBirthdayDialogState extends State<AddBirthdayDialog> {
   Future<void> _onAddPressed() async {
     if (!_formKey.currentState!.validate()) return;
     if (birthDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Please select birth date")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please select birth date")),
+      );
       return;
     }
 
@@ -348,7 +350,10 @@ class _AddBirthdayDialogState extends State<AddBirthdayDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: HeadColor.background(context),
-      title: Text('Add Birthday', style: TextStyle(color: HeadColor.text(context))),
+      title: Text(
+        'Add Birthday',
+        style: TextStyle(color: HeadColor.text(context), fontSize: 20.sp, fontWeight: FontWeight.w600),
+      ),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -366,23 +371,29 @@ class _AddBirthdayDialogState extends State<AddBirthdayDialog> {
                       : null,
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 16.h),
 
               // Name
               TextFormField(
-                decoration: InputDecoration(labelText: 'Name'),
-                style: TextStyle(color: HeadColor.text(context)),
+                decoration: InputDecoration(
+                  labelText: 'Name',
+                  labelStyle: TextStyle(fontSize: 16.sp, color: HeadColor.text(context)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
+                  contentPadding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
+                ),
+                style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
                 onChanged: (val) => name = val,
                 validator: (val) => val == null || val.isEmpty ? 'Enter a name' : null,
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 16.h),
 
-              // Birthdate Button
               // Birthdate Button
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: HeadColor.secondary,
                   foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 20.w),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
                 ),
                 onPressed: _selectBirthDate,
                 child: Text(
@@ -391,48 +402,80 @@ class _AddBirthdayDialogState extends State<AddBirthdayDialog> {
                       : isYearKnown
                       ? ' ${DateFormat('MMM d, y').format(birthDate!)}'
                       : '${DateFormat('MMM d').format(birthDate!)}',
-                  style: TextStyle(fontSize: 15.sp),
+                  style: TextStyle(fontSize: 16.sp),
                 ),
               ),
 
-              SizedBox(height: 8.h),
+              SizedBox(height: 12.h),
 
               // Year Known Toggle
               Row(
                 children: [
-                  Checkbox(value: isYearKnown, onChanged: (v) => setState(() => isYearKnown = v ?? false)),
-                  Text('Year Known', style: TextStyle(color: HeadColor.text(context))),
+                  Checkbox(
+                    value: isYearKnown,
+                    onChanged: (v) => setState(() => isYearKnown = v ?? false),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    'Year Known',
+                    style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
+                  ),
                 ],
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 16.h),
 
-              // Notify Options
-              Text('Notify Me:', style: TextStyle(color: HeadColor.text(context))),
-              ...NotifyOption.values.where((o) => o != NotifyOption.multiple).map((option) => CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(option.name, style: TextStyle(color: HeadColor.text(context))),
-                value: selectedNotifyOptions.contains(option),
-                onChanged: (v) {
-                  setState(() {
-                    if (v == true) selectedNotifyOptions.add(option);
-                    else selectedNotifyOptions.remove(option);
-                  });
-                },
-                activeColor: HeadColor.secondary,
-                controlAffinity: ListTileControlAffinity.leading,
-              )),
+              // Notify Options Label
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Notify Me:',
+                  style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp, fontWeight: FontWeight.w600),
+                ),
+              ),
+
+              // Notify Options Checkboxes
+              ...NotifyOption.values.where((o) => o != NotifyOption.multiple).map(
+                    (option) => CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    option.name,
+                    style: TextStyle(color: HeadColor.text(context), fontSize: 15.sp),
+                  ),
+                  value: selectedNotifyOptions.contains(option),
+                  onChanged: (v) {
+                    setState(() {
+                      if (v == true) {
+                        selectedNotifyOptions.add(option);
+                      } else {
+                        selectedNotifyOptions.remove(option);
+                      }
+                    });
+                  },
+                  activeColor: HeadColor.secondary,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
 
               // Custom reminders area
               if (selectedNotifyOptions.contains(NotifyOption.custom))
                 Column(
                   children: [
-                    ...customReminders.map((r) => ListTile(
-                      title: Text(
-                        '${DateFormat('MMM d').format(r.date)} at ${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(color: HeadColor.text(context)),
+                    ...customReminders.map(
+                          (r) => ListTile(
+                        contentPadding: EdgeInsets.symmetric(horizontal: 0.w),
+                        title: Text(
+                          '${DateFormat('MMM d').format(r.date)} at ${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}',
+                          style: TextStyle(color: HeadColor.text(context), fontSize: 15.sp),
+                        ),
+                        trailing: IconButton(
+                          icon: Icon(Icons.delete, color: Colors.red, size: 24.sp),
+                          onPressed: () => setState(() => customReminders.remove(r)),
+                          splashRadius: 20.r,
+                        ),
                       ),
-                      trailing: IconButton(icon: Icon(Icons.delete, color: Colors.red), onPressed: () => setState(() => customReminders.remove(r))),
-                    )),
+                    ),
                     TextButton.icon(
                       onPressed: () async {
                         final pickedDate = await showDatePicker(
@@ -440,36 +483,64 @@ class _AddBirthdayDialogState extends State<AddBirthdayDialog> {
                           initialDate: DateTime.now(),
                           firstDate: DateTime(1900),
                           lastDate: DateTime(DateTime.now().year, 12, 31),
-
-                          //  lastDate: DateTime(DateTime.now().year + 5),
                         );
                         if (pickedDate != null) {
-                          final pickedTime = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+                          final pickedTime = await showTimePicker(
+                            context: context,
+                            initialTime: TimeOfDay.now(),
+                          );
                           if (pickedTime != null) {
-                            setState(() => customReminders.add(Reminder(date: pickedDate, hour: pickedTime.hour, minute: pickedTime.minute)));
+                            setState(() => customReminders.add(
+                              Reminder(
+                                date: pickedDate,
+                                hour: pickedTime.hour,
+                                minute: pickedTime.minute,
+                              ),
+                            ));
                           }
                         }
                       },
-                      icon: Icon(Icons.add, color: HeadColor.secondary),
-                      label: Text('Add Reminder', style: TextStyle(color: HeadColor.secondary)),
+                      icon: Icon(Icons.add, color: HeadColor.secondary, size: 24.sp),
+                      label: Text('Add Reminder', style: TextStyle(color: HeadColor.secondary, fontSize: 16.sp)),
+                      style: TextButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 8.h)),
                     ),
                   ],
                 ),
 
-              SizedBox(height: 12.h),
+              SizedBox(height: 16.h),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel', style: TextStyle(fontSize: 16.sp,color: Colors.red.shade900,fontWeight: FontWeight.w700),)),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(
+            'Cancel',
+            style: TextStyle(
+              fontSize: 16.sp,
+              color: Colors.red.shade900,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
         ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: HeadColor.secondary, foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: HeadColor.secondary,
+            foregroundColor: Colors.white,
+            padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 24.w),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+          ),
           onPressed: _onAddPressed,
-          child: Text('Add', style: TextStyle(fontSize: 16.sp,color: Colors.white,),),
+          child: Text(
+            'Add',
+            style: TextStyle(
+              fontSize: 16.sp,
+              color: Colors.white,
+            ),
+          ),
         ),
       ],
     );
   }
 }
-

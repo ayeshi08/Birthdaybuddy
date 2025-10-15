@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../model/birthday.dart';
+import '../provider/birthday_list_provider.dart';
 import '../provider/theme_provider.dart';
 import '../theme/head_color.dart';
 import '../utils/calculate_age.dart' as age_utils;
@@ -29,8 +30,10 @@ enum BirthdayFilterOption {
 }
 
 class HomeScreen extends ConsumerStatefulWidget {
+
+
   final Box<Birthday> birthdayBox;
-  const HomeScreen({Key? key, required this.birthdayBox}) : super(key: key);
+   HomeScreen({Key? key, required this.birthdayBox}) : super(key: key);
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -79,8 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return date.year == now.year && date.month == now.month && date.day == now.day;
   }
 
-  List<Birthday> getFilteredBirthdays() {
-    final allBirthdays = birthdayBox.values.toList();
+  List<Birthday> getFilteredBirthdays(List<Birthday> allBirthdays) {
     final now = DateTime.now();
 
     switch (selectedFilter) {
@@ -104,9 +106,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+
   Future<void> _showEditBirthdayDialog(Birthday birthday, int index) async {
     await editDialog.showEditBirthdayDialog(context, birthdayBox, index, birthday);
-    setState(() {});
+    //setState(() {});
 
     final updatedBirthday = birthdayBox.getAt(index);
     if (updatedBirthday != null) {
@@ -190,7 +193,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredBirthdays = getFilteredBirthdays();
+    final birthdayList = ref.watch(birthdayListProvider);
+    final filteredBirthdays = getFilteredBirthdays(birthdayList);
+
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -329,11 +335,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               itemCount: filteredBirthdays.length,
               itemBuilder: (_, index) {
                 final birthday = filteredBirthdays[index];
-                final boxIndex = birthdayBox.values.toList().indexOf(birthday);
+                final boxIndex = birthday.key is int ? birthday.key as int : index;
                 if (birthday == null) return const SizedBox.shrink();
 
                 final bool isYearKnown = birthday.birthDate.year != 1900;
-                final age = age_utils.calculateAge(birthday.birthDate, isYearKnown);
+                final age = age_utils.calculateAgeDetailed(birthday.birthDate, isYearKnown);
+
                 final zodiacSymbol = getZodiacSign(birthday.birthDate);
                 final zodiacName = getZodiacName(
                   birthday.birthDate.month,
@@ -355,13 +362,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       MaterialPageRoute(
                         builder: (_) => BirthdayDetailPage(
                           birthdayKey: birthday.key is int ? birthday.key as int : 0,
-                          onDelete: () {
-                            Hive.box<Birthday>('birthdays').delete(birthday.key);
+                          onDelete: () async {
+                            await Hive.box<Birthday>('birthdays').delete(birthday.key);
+                            await NotificationService.cancelReminder(birthday); // cancel scheduled notifications
+                            ref.read(birthdayListProvider.notifier).deleteBirthdayByKey(birthday.key);
                             Navigator.pop(context);
+
+
+                            // 🟢 Call setState to update UI
+                           // setState(() {});
                           },
                         ),
                       ),
                     );
+
                   },
                   child: ListTile(
                     contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
@@ -429,13 +443,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ],
                               ),
                             );
+
                             if (confirm == true) {
-                              await birthdayBox.deleteAt(boxIndex);
+                              await ref.read(birthdayListProvider.notifier).deleteBirthdayByKey(birthday.key);
                               await NotificationService.cancelReminder(birthday);
-                              setState(() {});
+                              // No need for setState because Riverpod updates UI automatically
                             }
                           },
-                        ),
+                        )
+
                       ],
                     ),
                   ),

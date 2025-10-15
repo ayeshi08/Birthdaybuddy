@@ -1,17 +1,34 @@
-int? calculateAge(DateTime birthDate, bool isYearKnown) {
-  if (!isYearKnown) return null;
+String calculateAgeDetailed(DateTime birthDate, bool isYearKnown) {
+  if (!isYearKnown) return '--';
 
-  final today = DateTime.now();
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final birth = DateTime(birthDate.year, birthDate.month, birthDate.day);
 
-  // If birth date is in the future (even one day), return null
-  if (birthDate.isAfter(today)) return null;
+  if (!birth.isBefore(today)) return '--';
 
-  int age = today.year - birthDate.year;
+  Duration diff = today.difference(birth);
 
-  if (today.month < birthDate.month ||
-      (today.month == birthDate.month && today.day < birthDate.day)) {
-    age--;
+  int years = today.year - birth.year;
+  int months = today.month - birth.month;
+  int days = today.day - birth.day;
+
+  if (days < 0) {
+    months -= 1;
+    final prevMonth = DateTime(today.year, today.month, 0); // Last day of previous month
+    days += prevMonth.day;
   }
 
-  return age >= 0 ? age : null;
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  if (years >= 1) {
+    return '$years ${years == 1 ? "year" : "years"}';
+  } else if (months >= 1) {
+    return '$months ${months == 1 ? "month" : "months"} ${days > 0 ? "$days days" : ""}';
+  } else {
+    return '$days ${days == 1 ? "day" : "days"}';
+  }
 }
