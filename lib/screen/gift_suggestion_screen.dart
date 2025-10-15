@@ -23,7 +23,10 @@ class _GiftSuggestionsScreenState extends State<GiftSuggestionsScreen> {
       appBar: AppBar(
         title: Text(
           'Gift Suggestions',
-          style: TextStyle(fontSize: 18.sp),
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 18.sp,
+          ),
         ),
       ),
       body: Column(
@@ -34,11 +37,15 @@ class _GiftSuggestionsScreenState extends State<GiftSuggestionsScreen> {
               value: selectedGender,
               decoration: InputDecoration(
                 labelText: 'Select Gender',
-                labelStyle: TextStyle(fontSize: 14.sp),
+                labelStyle: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 14.sp,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                contentPadding:
+                EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               ),
               items: const [
                 DropdownMenuItem(value: 'all', child: Text('All')),
@@ -61,7 +68,8 @@ class _GiftSuggestionsScreenState extends State<GiftSuggestionsScreen> {
               itemBuilder: (context, index) {
                 final suggestion = filteredSuggestions[index];
                 return Card(
-                  margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  margin:
+                  EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                   elevation: 3,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10.r),
@@ -77,7 +85,8 @@ class _GiftSuggestionsScreenState extends State<GiftSuggestionsScreen> {
                           suggestion.imageUrl,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return const Icon(Icons.broken_image, size: 40, color: Colors.grey);
+                            return const Icon(Icons.broken_image,
+                                size: 40, color: Colors.grey);
                           },
                         ),
 
@@ -94,11 +103,19 @@ class _GiftSuggestionsScreenState extends State<GiftSuggestionsScreen> {
                     ),
                     title: Text(
                       suggestion.title,
-                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     subtitle: Text(
                       suggestion.description,
-                      style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 13.sp,
+                        color: Colors.grey[700],
+                      ),
                     ),
                   ),
                 );

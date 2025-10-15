@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
 import 'package:hive/hive.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -16,9 +15,6 @@ import '../screen/home_screen.dart';
 import '../screen/notification_settings_screen.dart';
 import '../screen/wish_ideas_screen.dart';
 import '../utils/share_util.dart';
-
-
-
 
 /// 🔹 Custom Drawer Item Widget
 class CustomDrawerItem extends StatelessWidget {
@@ -37,17 +33,21 @@ class CustomDrawerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return ListTile(
-      leading: Icon(icon, color: HeadColor.text(context)),
+      leading: Icon(icon, color: HeadColor.text(context), size: 24.sp),
       title: Text(
         title,
         style: TextStyle(
+          fontFamily: 'Poppins',
+          fontWeight: FontWeight.w400,
           color: HeadColor.text(context),
           fontSize: 16.sp,
         ),
       ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
       onTap: onTap ?? () => Navigator.pop(context),
+      horizontalTitleGap: 12.w,
+      minLeadingWidth: 32.w,
     );
   }
 }
@@ -75,7 +75,12 @@ class CustomAppDrawer extends ConsumerWidget {
             decoration: BoxDecoration(color: HeadColor.secondary),
             child: Text(
               'Zodiac BirthBuddy',
-              style: TextStyle(color: Colors.black, fontSize: 22.sp),
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+                fontSize: 22.sp,
+              ),
             ),
           ),
           CustomDrawerItem(
@@ -95,17 +100,29 @@ class CustomAppDrawer extends ConsumerWidget {
 
           // Theme Toggle Row
           ListTile(
-            leading: Icon(Icons.palette, color: HeadColor.text(context)),
+            leading: Icon(Icons.palette, color: HeadColor.text(context), size: 24.sp),
             title: Text(
               'Theme',
-              style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontWeight: FontWeight.w400,
+                color: HeadColor.text(context),
+                fontSize: 16.sp,
+              ),
             ),
             trailing: Switch(
               value: isDark,
               onChanged: (value) {
                 ref.read(themeNotifierProvider.notifier).toggleTheme(value);
               },
+              activeTrackColor: HeadColor.secondary.withOpacity(0.5),
+              activeColor: HeadColor.secondary,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+            horizontalTitleGap: 12.w,
+            minLeadingWidth: 32.w,
+            dense: true,
           ),
           CustomDrawerItem(
             birthdayBox: birthdayBox,
@@ -124,7 +141,7 @@ class CustomAppDrawer extends ConsumerWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) =>  HelpPage(),
+                  builder: (_) => HelpPage(),
                 ),
               );
             },
@@ -138,7 +155,7 @@ class CustomAppDrawer extends ConsumerWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) =>  FeedbackPage(),
+                  builder: (_) => FeedbackPage(),
                 ),
               );
             },
@@ -157,21 +174,20 @@ class CustomAppDrawer extends ConsumerWidget {
               );
             },
           ),
-
-
           CustomDrawerItem(
             birthdayBox: birthdayBox,
             icon: Icons.card_giftcard,
             title: 'Gift Suggestions',
             onTap: () {
-              Navigator.pop(context); // Close the drawer
+              Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => GiftSuggestionsScreen()),
+                MaterialPageRoute(
+                  builder: (context) => GiftSuggestionsScreen(),
+                ),
               );
             },
           ),
-
         ],
       ),
     );

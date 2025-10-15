@@ -35,6 +35,7 @@ class BirthdayDetailPage extends ConsumerWidget {
           child: Text(
             "Birthday not found.",
             style: TextStyle(
+              fontFamily: 'Poppins',
               fontSize: 16.sp,
               color: HeadColor.text(context),
             ),
@@ -44,7 +45,8 @@ class BirthdayDetailPage extends ConsumerWidget {
     }
 
     final isYearKnown = birthday.birthYear != null;
-    final age = calculateAge(birthday.birthDate, isYearKnown) ?? '--';
+    final age = calculateAgeDetailed(birthday.birthDate, isYearKnown);
+
     final zodiacSymbol = getZodiacSign(birthday.birthDate);
     final zodiacName = getZodiacName(birthday.birthDate.month, birthday.birthDate.day);
     final customReminders = birthday.customReminders ?? [];
@@ -72,7 +74,7 @@ class BirthdayDetailPage extends ConsumerWidget {
                 backgroundColor: HeadColor.secondary,
                 child: Text(
                   zodiacSymbol,
-                  style: TextStyle(fontSize: 36.sp),
+                  style: TextStyle(fontFamily: 'Poppins', fontSize: 36.sp),
                 ),
               ),
             SizedBox(height: 16.h),
@@ -80,6 +82,7 @@ class BirthdayDetailPage extends ConsumerWidget {
             Text(
               birthday.name,
               style: TextStyle(
+                fontFamily: 'Poppins',
                 fontSize: 24.sp,
                 fontWeight: FontWeight.bold,
                 color: HeadColor.text(context),
@@ -89,6 +92,7 @@ class BirthdayDetailPage extends ConsumerWidget {
             Text(
               'Age: $age',
               style: TextStyle(
+                fontFamily: 'Poppins',
                 fontSize: 16.sp,
                 color: HeadColor.text(context),
               ),
@@ -97,6 +101,7 @@ class BirthdayDetailPage extends ConsumerWidget {
             Text(
               'Zodiac: $zodiacName $zodiacSymbol',
               style: TextStyle(
+                fontFamily: 'Poppins',
                 fontSize: 16.sp,
                 color: HeadColor.text(context),
               ),
@@ -105,19 +110,20 @@ class BirthdayDetailPage extends ConsumerWidget {
             Text(
               'Date of Birth: ${isYearKnown ? DateFormat.yMMMMd().format(birthday.birthDate) : DateFormat.MMMd().format(birthday.birthDate)}',
               style: TextStyle(
+                fontFamily: 'Poppins',
                 fontSize: 16.sp,
                 color: HeadColor.text(context),
               ),
             ),
             SizedBox(height: 20.h),
 
-            // 🔔 Notification Toggle
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Notifications',
                   style: TextStyle(
+                    fontFamily: 'Poppins',
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w500,
                     color: HeadColor.text(context),
@@ -136,6 +142,7 @@ class BirthdayDetailPage extends ConsumerWidget {
                         title: Text(
                           'Disable Notifications?',
                           style: TextStyle(
+                            fontFamily: 'Poppins',
                             color: HeadColor.text(ctx),
                             fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
@@ -144,18 +151,35 @@ class BirthdayDetailPage extends ConsumerWidget {
                         content: Text(
                           'Are you sure you want to turn off notifications? You will not be reminded, but your reminder times will be saved.',
                           style: TextStyle(
+                            fontFamily: 'Poppins',
                             color: HeadColor.text(ctx),
                             fontSize: 16.sp,
                           ),
                         ),
                         actions: [
                           TextButton(
-                            child: Text('Cancel', style: TextStyle(color: HeadColor.secondary, fontSize: 15.sp)),
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                color: HeadColor.secondary,
+                                fontSize: 15.sp,
+                              ),
+                            ),
                             onPressed: () => Navigator.of(ctx).pop(false),
                           ),
                           ElevatedButton(
-                            style: ElevatedButton.styleFrom(backgroundColor: HeadColor.secondary),
-                            child: Text('Yes, Disable', style: TextStyle(fontSize: 15.sp, color: HeadColor.text(ctx))),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: HeadColor.secondary,
+                            ),
+                            child: Text(
+                              'Yes, Disable',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 15.sp,
+                                color: HeadColor.text(ctx),
+                              ),
+                            ),
                             onPressed: () => Navigator.of(ctx).pop(true),
                           ),
                         ],
@@ -172,12 +196,12 @@ class BirthdayDetailPage extends ConsumerWidget {
             ),
             SizedBox(height: 10.h),
 
-            // ⏰ Reminder Times
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'Reminder Times:',
                 style: TextStyle(
+                  fontFamily: 'Poppins',
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                   color: HeadColor.secondary,
@@ -193,6 +217,7 @@ class BirthdayDetailPage extends ConsumerWidget {
                 Text(
                   'At birthday time: ${DateFormat.jm().format(birthday.birthTime)}',
                   style: TextStyle(
+                    fontFamily: 'Poppins',
                     fontSize: 14.sp,
                     color: HeadColor.text(context),
                   ),
@@ -206,7 +231,11 @@ class BirthdayDetailPage extends ConsumerWidget {
                   SizedBox(width: 8.w),
                   Text(
                     '1 hour before',
-                    style: TextStyle(fontSize: 14.sp, color: HeadColor.text(context)),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 14.sp,
+                      color: HeadColor.text(context),
+                    ),
                   ),
                 ],
               ),
@@ -217,7 +246,11 @@ class BirthdayDetailPage extends ConsumerWidget {
                   SizedBox(width: 8.w),
                   Text(
                     '1 day before',
-                    style: TextStyle(fontSize: 14.sp, color: HeadColor.text(context)),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 14.sp,
+                      color: HeadColor.text(context),
+                    ),
                   ),
                 ],
               ),
@@ -229,7 +262,11 @@ class BirthdayDetailPage extends ConsumerWidget {
                     SizedBox(width: 8.w),
                     Text(
                       'Custom: ${DateFormat.yMd().format(r.date)} - ${r.hour.toString().padLeft(2, '0')}:${r.minute.toString().padLeft(2, '0')}',
-                      style: TextStyle(fontSize: 14.sp, color: HeadColor.text(context)),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14.sp,
+                        color: HeadColor.text(context),
+                      ),
                     ),
                   ],
                 ),
@@ -256,7 +293,11 @@ class BirthdayDetailPage extends ConsumerWidget {
                   icon: Icon(Icons.edit, color: HeadColor.text(context), size: 20.sp),
                   label: Text(
                     'Edit',
-                    style: TextStyle(fontSize: 16.sp, color: HeadColor.text(context)),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 16.sp,
+                      color: HeadColor.text(context),
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: HeadColor.secondary,
@@ -271,7 +312,11 @@ class BirthdayDetailPage extends ConsumerWidget {
                   icon: const Icon(Icons.delete, color: Colors.white),
                   label: Text(
                     'Delete',
-                    style: TextStyle(fontSize: 16.sp, color: Colors.white),
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 16.sp,
+                      color: Colors.white,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: HeadColor.error,

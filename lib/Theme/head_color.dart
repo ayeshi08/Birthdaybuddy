@@ -5,6 +5,8 @@ class HeadColor {
   static const Color secondary = Color(0xFFFFC107);   // Amber Yellow
   static const Color error = Color(0xFFD32F2F);       // Red
 
+
+  
   // Dynamic theme-aware text color
   static Color text(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark

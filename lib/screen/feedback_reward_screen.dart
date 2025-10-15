@@ -40,7 +40,10 @@ class _FeedbackRewardPageState extends State<FeedbackRewardPage> {
       appBar: AppBar(
         title: Text(
           'Thank You!',
-          style: TextStyle(fontSize: 20.sp),
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 20.sp,
+          ),
         ),
         automaticallyImplyLeading: false,
         backgroundColor: Theme.of(context).colorScheme.primary,
@@ -74,6 +77,7 @@ class _FeedbackRewardPageState extends State<FeedbackRewardPage> {
                   Text(
                     'Thank you for your feedback!',
                     style: TextStyle(
+                      fontFamily: 'Poppins',
                       fontSize: 24.sp,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onBackground,
@@ -87,6 +91,7 @@ class _FeedbackRewardPageState extends State<FeedbackRewardPage> {
                         : 'Thanks for helping us improve the app.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: 'Poppins',
                       fontSize: 16.sp,
                       color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                     ),
@@ -96,7 +101,10 @@ class _FeedbackRewardPageState extends State<FeedbackRewardPage> {
                     icon: Icon(Icons.home, size: 20.sp),
                     label: Text(
                       'Back to Home',
-                      style: TextStyle(fontSize: 16.sp),
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16.sp,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 14.h),

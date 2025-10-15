@@ -17,14 +17,12 @@ Future<bool?> showEditBirthdayDialog(
     Box<Birthday> birthdayBox,
     int birthdayKey,
     Birthday originalBirthday,
-    )
-{
+    ) {
   final form = BirthdayFormProvider();
   form.initializeFromBirthday(originalBirthday);
 
   final _formKey = GlobalKey<FormState>();
 
-  // ✅ FIX: Return the showDialog so we get the result in the detail screen
   return showDialog<bool>(
     context: context,
     builder: (ctx) {
@@ -35,7 +33,12 @@ Future<bool?> showEditBirthdayDialog(
             return AlertDialog(
               title: Text(
                 'Edit Birthday',
-                style: TextStyle(color: HeadColor.text(context), fontSize: 20.sp),
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.bold,
+                  color: HeadColor.text(context),
+                  fontSize: 20.sp,
+                ),
               ),
               backgroundColor: HeadColor.background(context),
               content: Form(
@@ -54,9 +57,18 @@ Future<bool?> showEditBirthdayDialog(
                             ? Icon(Icons.person, size: 40.sp, color: Colors.white)
                             : null,
                       ),
+                      SizedBox(height: 8.h),
                       TextButton.icon(
-                        icon: Icon(Icons.image, color: HeadColor.secondary),
-                        label: Text('Pick Image', style: TextStyle(color: HeadColor.secondary)),
+                        icon: Icon(Icons.image, color: HeadColor.secondary, size: 18.sp),
+                        label: Text(
+                          'Pick Image',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w400,
+                            color: HeadColor.secondary,
+                            fontSize: 16.sp,
+                          ),
+                        ),
                         onPressed: () async {
                           final pickedPath = await pickAndSaveImage();
                           if (pickedPath != null) {
@@ -64,19 +76,29 @@ Future<bool?> showEditBirthdayDialog(
                           }
                         },
                       ),
+                      SizedBox(height: 8.h),
                       TextFormField(
                         initialValue: form.name,
                         decoration: InputDecoration(
                           labelText: 'Name',
-                          labelStyle: TextStyle(color: HeadColor.text(context),
-                               fontSize: 16.sp),
+                          labelStyle: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w400,
+                            color: HeadColor.text(context),
+                            fontSize: 16.sp,
+                          ),
                         ),
-                        style: TextStyle(color: HeadColor.text(context),
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.w400,
+                          color: HeadColor.text(context),
+                          fontSize: 16.sp,
                         ),
                         validator: (val) =>
                         val == null || val.isEmpty ? 'Enter name' : null,
                         onChanged: (val) => form.setName(val),
                       ),
+                      SizedBox(height: 8.h),
                       Row(
                         children: [
                           Checkbox(
@@ -84,19 +106,33 @@ Future<bool?> showEditBirthdayDialog(
                             onChanged: (val) =>
                                 form.toggleYearKnown(val ?? false),
                             activeColor: HeadColor.secondary,
+                            materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
                           ),
-                          Text('Year Known', style: TextStyle(color: HeadColor.text(context),
-                          )),
+                          SizedBox(width: 4.w),
+                          Text(
+                            'Year Known',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w400,
+                              color: HeadColor.text(context),
+                              fontSize: 16.sp,
+                            ),
+                          ),
                         ],
                       ),
+                      SizedBox(height: 8.h),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: HeadColor.secondary,
+                          padding: EdgeInsets.symmetric(
+                              vertical: 12.h, horizontal: 16.w),
                         ),
                         onPressed: () async {
                           final picked = await showDatePicker(
                             context: context,
-                            initialDate: form.birthDate ?? DateTime.now(),
+                            initialDate:
+                            form.birthDate ?? DateTime.now(),
                             firstDate: DateTime(1900),
                             lastDate: DateTime(2100),
                             builder: (context, child) {
@@ -106,11 +142,11 @@ Future<bool?> showEditBirthdayDialog(
                                     primary: HeadColor.secondary,
                                     onPrimary: Colors.white,
                                     onSurface: HeadColor.text(context),
-
-                                ),
+                                  ),
                                   textButtonTheme: TextButtonThemeData(
                                     style: TextButton.styleFrom(
-                                      foregroundColor: HeadColor.secondary,
+                                      foregroundColor:
+                                      HeadColor.secondary,
                                     ),
                                   ),
                                 ),
@@ -128,60 +164,104 @@ Future<bool?> showEditBirthdayDialog(
                               : form.isYearKnown
                               ? '${DateFormat('MMM d, y').format(form.birthDate!)}'
                               : '${DateFormat('MMM d').format(form.birthDate!)}',
-                          style: TextStyle(color: Colors.white, fontSize: 15.sp),
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.w400,
+                            color: Colors.white,
+                            fontSize: 15.sp,
+                          ),
                         ),
                       ),
                       SizedBox(height: 10.h),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('Notify Me:', style: TextStyle(color: HeadColor.text(context),
-                        )),
+                        child: Text(
+                          'Notify Me:',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.bold,
+                            color: HeadColor.text(context),
+                            fontSize: 16.sp,
+                          ),
+                        ),
                       ),
                       ...NotifyOption.values
                           .where((option) => option != NotifyOption.multiple)
-                          .map((option) {
-                        return CheckboxListTile(
+                          .map(
+                            (option) => CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(option.name, style: TextStyle(color: HeadColor.text(context),
-                          )),
-                          value: form.selectedNotifyOptions.contains(option),
+                          controlAffinity:
+                          ListTileControlAffinity.leading,
+                          title: Text(
+                            option.name,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w400,
+                              color: HeadColor.text(context),
+                              fontSize: 16.sp,
+                            ),
+                          ),
+                          value: form.selectedNotifyOptions
+                              .contains(option),
                           onChanged: (val) =>
-                              form.toggleNotifyOption(option, val ?? false),
+                              form.toggleNotifyOption(
+                                  option, val ?? false),
                           activeColor: HeadColor.secondary,
-                        );
-                      }).toList(),
-                      if (form.selectedNotifyOptions.contains(NotifyOption.custom))
+                          dense: true,
+                        ),
+                      )
+                          .toList(),
+                      if (form.selectedNotifyOptions
+                          .contains(NotifyOption.custom))
                         Column(
                           children: [
-                            ...form.customReminders.map((r) => ListTile(
-                              title: Text(
-                                '${DateFormat('MMM dd').format(r.date)} at ${r.hour}:${r.minute.toString().padLeft(2, '0')}',
-                                style: TextStyle(color: HeadColor.text(context),
+                            ...form.customReminders.map(
+                                  (r) => ListTile(
+                                title: Text(
+                                  '${DateFormat('MMM dd').format(r.date)} at ${r.hour}:${r.minute.toString().padLeft(2, '0')}',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w400,
+                                    color: HeadColor.text(context),
+                                    fontSize: 16.sp,
+                                  ),
                                 ),
+                                trailing: IconButton(
+                                  icon: Icon(Icons.delete,
+                                      color: Colors.red.shade900),
+                                  iconSize: 20.sp,
+                                  onPressed: () =>
+                                      form.removeCustomReminder(r),
+                                ),
+                                contentPadding:
+                                EdgeInsets.symmetric(horizontal: 0.w),
+                                dense: true,
                               ),
-                              trailing: IconButton(
-                                icon: Icon(Icons.delete, color: Colors.red.shade900),
-                                onPressed: () => form.removeCustomReminder(r),
-                              ),
-                            )),
+                            ),
                             TextButton.icon(
                               icon: Icon(Icons.add,
-                                  color: HeadColor.secondary, size: 20.sp),
-                              label: Text('Add Reminder',
-                                  style: TextStyle(
-                                      color: HeadColor.secondary,
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700)),
+                                  color: HeadColor.secondary,
+                                  size: 20.sp),
+                              label: Text(
+                                'Add Reminder',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.bold,
+                                  color: HeadColor.secondary,
+                                  fontSize: 16.sp,
+                                ),
+                              ),
                               onPressed: () async {
                                 final pickedDate = await showDatePicker(
                                   context: context,
                                   initialDate: DateTime.now(),
                                   firstDate: DateTime(1900),
-                                  lastDate: DateTime(DateTime.now().year, 12, 31),
+                                  lastDate: DateTime(
+                                      DateTime.now().year, 12, 31),
                                 );
                                 if (pickedDate != null) {
-                                  final pickedTime = await showTimePicker(
+                                  final pickedTime =
+                                  await showTimePicker(
                                     context: context,
                                     initialTime: TimeOfDay.now(),
                                   );
@@ -194,7 +274,7 @@ Future<bool?> showEditBirthdayDialog(
                                   }
                                 }
                               },
-                            )
+                            ),
                           ],
                         ),
                     ],
@@ -203,16 +283,22 @@ Future<bool?> showEditBirthdayDialog(
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false), // return false
-                  child: Text('Cancel',
-                      style: TextStyle(
-                          color: Colors.red.shade900,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700)),
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: Text(
+                    'Cancel',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red.shade900,
+                      fontSize: 16.sp,
+                    ),
+                  ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: HeadColor.secondary,
+                    padding: EdgeInsets.symmetric(
+                        vertical: 12.h, horizontal: 20.w),
                   ),
                   onPressed: () async {
                     if (!_formKey.currentState!.validate()) return;
@@ -229,34 +315,40 @@ Future<bool?> showEditBirthdayDialog(
                         0,
                       ),
                       imagePath: form.imagePath,
-                      birthYear:
-                      form.isYearKnown ? form.birthDate!.year : null,
+                      birthYear: form.isYearKnown
+                          ? form.birthDate!.year
+                          : null,
                       notifyOptionIndexes: form.selectedNotifyOptions
                           .map((e) => e.index)
                           .toList(),
-                      customReminders: form.selectedNotifyOptions
-                          .contains(NotifyOption.custom)
+                      customReminders:
+                      form.selectedNotifyOptions.contains(
+                          NotifyOption.custom)
                           ? form.customReminders
                           : null,
                       notificationId: originalBirthday.notificationId,
                     );
 
-                    await NotificationService.cancelReminder(originalBirthday);
+                    await NotificationService
+                        .cancelReminder(originalBirthday);
                     await birthdayBox.put(birthdayKey, updatedBirthday);
+                    await NotificationService
+                        .scheduleReminder(updatedBirthday);
 
-                    await NotificationService.scheduleReminder(updatedBirthday);
-
-                    Navigator.of(ctx).pop(true); // ✅ return true
+                    Navigator.of(ctx).pop(true);
                   },
-                  child: Text('Save',
-                      style: TextStyle(
-                          color: HeadColor.text(context),
-
-                          fontSize: 16.sp)),
+                  child: Text(
+                    'Save',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.bold,
+                      color: HeadColor.text(context),
+                      fontSize: 16.sp,
+                    ),
+                  ),
                 ),
               ],
             );
-            //);
           },
         ),
       );

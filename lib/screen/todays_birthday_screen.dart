@@ -17,7 +17,11 @@ class TodaysBirthdayScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Today\'s Birthdays',
-          style: TextStyle(fontSize: 20.sp),
+          style: TextStyle(
+            fontSize: 20.sp,
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w700, // Bold for heading
+          ),
         ),
       ),
       body: Padding(
@@ -26,7 +30,12 @@ class TodaysBirthdayScreen extends StatelessWidget {
             ? Center(
           child: Text(
             'No birthdays today 🎉',
-            style: TextStyle(fontSize: 18.sp, color: Colors.grey[600]),
+            style: TextStyle(
+              fontSize: 18.sp,
+              color: Colors.grey[600],
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w400, // Regular
+            ),
           ),
         )
             : ListView.separated(
@@ -41,9 +50,19 @@ class TodaysBirthdayScreen extends StatelessWidget {
               ),
               title: Text(
                 name,
-                style: TextStyle(fontSize: 16.sp),
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w400,
+                ),
               ),
-              subtitle: Text("🎉 Wish them a happy birthday!"),
+              subtitle: Text(
+                "🎉 Wish them a happy birthday!",
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
               trailing: Icon(Icons.chevron_right),
               onTap: () {
                 // TODO: Navigate to birthday detail screen if needed

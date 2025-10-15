@@ -105,7 +105,10 @@ class _FeedbackPageState extends State<FeedbackPage> {
       appBar: AppBar(
         title: Text(
           'Feedback',
-          style: TextStyle(fontSize: 18.sp),
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 18.sp,
+          ),
         ),
       ),
       body: _submitted
@@ -119,6 +122,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
             Text(
               'How was your experience?',
               style: TextStyle(
+                fontFamily: 'Poppins',
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
               ),
@@ -131,7 +135,10 @@ class _FeedbackPageState extends State<FeedbackPage> {
               duration: const Duration(milliseconds: 300),
               child: Text(
                 _emoji ?? '',
-                style: TextStyle(fontSize: 40.sp),
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 40.sp,
+                ),
               ),
             ),
             SizedBox(height: 10.h),
@@ -150,6 +157,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
+              style: TextStyle(
+                fontFamily: 'Poppins',
+              ),
             ),
             SizedBox(height: 20.h),
 
@@ -158,7 +168,10 @@ class _FeedbackPageState extends State<FeedbackPage> {
               icon: const Icon(Icons.send),
               label: Text(
                 'Submit Feedback',
-                style: TextStyle(fontSize: 16.sp),
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16.sp,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 padding:
@@ -175,6 +188,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
             Text(
               'Need more help?',
               style: TextStyle(
+                fontFamily: 'Poppins',
                 fontWeight: FontWeight.bold,
                 fontSize: 14.sp,
               ),
@@ -183,6 +197,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
             Text(
               'Contact us at: support@yourapp.com',
               style: TextStyle(
+                fontFamily: 'Poppins',
                 color: Colors.blueGrey,
                 fontSize: 13.sp,
               ),

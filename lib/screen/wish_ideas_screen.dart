@@ -41,7 +41,11 @@ class _WishIdeasScreenState extends ConsumerState<WishIdeasScreen> {
           children: [
             const Text(
               'Choose a Category:',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700, // Bold
+                fontFamily: 'Poppins',
+              ),
             ),
             const SizedBox(height: 12),
 
@@ -64,6 +68,7 @@ class _WishIdeasScreenState extends ConsumerState<WishIdeasScreen> {
                             ? Colors.white
                             : HeadColor.text(context),
                         fontWeight: FontWeight.w500,
+                        fontFamily: 'Poppins',
                       ),
                     ),
                     selected: isSelected,
@@ -88,7 +93,15 @@ class _WishIdeasScreenState extends ConsumerState<WishIdeasScreen> {
               child: wishesAsync.when(
                 data: (wishes) {
                   if (wishes.isEmpty) {
-                    return const Center(child: Text('No wishes available.'));
+                    return const Center(
+                      child: Text(
+                        'No wishes available.',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    );
                   }
                   return _buildWishList(wishes, isOffline: false);
                 },
@@ -101,14 +114,27 @@ class _WishIdeasScreenState extends ConsumerState<WishIdeasScreen> {
                       children: [
                         const Text(
                           'Offline wishes loaded.',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'Poppins',
+                          ),
                         ),
                         const SizedBox(height: 10),
-                        Expanded(child: _buildWishList(fallback, isOffline: true)),
+                        Expanded(
+                          child: _buildWishList(fallback, isOffline: true),
+                        ),
                       ],
                     );
                   }
-                  return const Center(child: Text('Failed to load wishes.'));
+                  return const Center(
+                    child: Text(
+                      'Failed to load wishes.',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
@@ -126,14 +152,26 @@ class _WishIdeasScreenState extends ConsumerState<WishIdeasScreen> {
       itemBuilder: (context, index) {
         final wish = wishes[index];
         return ListTile(
-          title: Text(wish),
+          title: Text(
+            wish,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w400,
+            ),
+          ),
           trailing: IconButton(
             icon: const Icon(Icons.copy),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: wish));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Wish copied!'),
+                  content: const Text(
+                    'Wish copied!',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                   backgroundColor: isOffline ? Colors.green.shade700 : Colors.blue,
                   behavior: SnackBarBehavior.floating,
                   duration: const Duration(seconds: 2),

@@ -54,7 +54,8 @@ class SplashScreen extends ConsumerWidget {
                 DefaultTextStyle(
                   style: TextStyle(
                     fontSize: 36.sp,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700, // bold
+                    fontFamily: 'Poppins',
                     color: HeadColor.secondary,
                     shadows: [
                       Shadow(
@@ -69,6 +70,12 @@ class SplashScreen extends ConsumerWidget {
                       TypewriterAnimatedText(
                         'BirthBuddy',
                         speed: Duration(milliseconds: 130),
+                        textStyle: TextStyle(
+                          fontSize: 36.sp,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Poppins',
+                          color: HeadColor.secondary,
+                        ),
                       ),
                     ],
                     totalRepeatCount: 1,
@@ -83,7 +90,8 @@ class SplashScreen extends ConsumerWidget {
                   "Never miss a birthday again",
                   style: TextStyle(
                     fontSize: 16.sp,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w400, // regular
+                    fontFamily: 'Poppins',
                     color: HeadColor.secondary.withOpacity(0.8),
                     letterSpacing: 0.5,
                   ),

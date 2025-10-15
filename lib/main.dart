@@ -108,9 +108,9 @@ class MyApp extends ConsumerWidget {
       title: 'Birthday Buddy',
 
       debugShowCheckedModeBanner: false,
-      theme: HeadThemes.lightTheme,      // 👈 your custom light theme
-      darkTheme: HeadThemes.darkTheme,   // 👈 your custom dark theme
-      themeMode: ThemeMode.system,  // Auto-switch
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: themeMode, // Auto-switch
       home: SplashScreen(birthdayBox),
     );
   }

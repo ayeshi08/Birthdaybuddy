@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../model/birthday.dart';
+import '../provider/birthday_list_provider.dart';
 import '../provider/theme_provider.dart';
 import '../theme/head_color.dart';
 import '../utils/calculate_age.dart' as age_utils;
@@ -29,8 +30,9 @@ enum BirthdayFilterOption {
 }
 
 class HomeScreen extends ConsumerStatefulWidget {
+
   final Box<Birthday> birthdayBox;
-  const HomeScreen({Key? key, required this.birthdayBox}) : super(key: key);
+  HomeScreen({Key? key, required this.birthdayBox}) : super(key: key);
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -79,8 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return date.year == now.year && date.month == now.month && date.day == now.day;
   }
 
-  List<Birthday> getFilteredBirthdays() {
-    final allBirthdays = birthdayBox.values.toList();
+  List<Birthday> getFilteredBirthdays(List<Birthday> allBirthdays) {
     final now = DateTime.now();
 
     switch (selectedFilter) {
@@ -104,9 +105,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+
   Future<void> _showEditBirthdayDialog(Birthday birthday, int index) async {
     await editDialog.showEditBirthdayDialog(context, birthdayBox, index, birthday);
-    setState(() {});
+    //setState(() {});
 
     final updatedBirthday = birthdayBox.getAt(index);
     if (updatedBirthday != null) {
@@ -143,7 +145,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         backgroundColor: HeadColor.secondary,
         child: Text(
           emoji,
-          style: TextStyle(fontSize: 28.sp),
+          style: TextStyle(
+            fontSize: 28.sp,
+            fontFamily: 'Poppins',
+          ),
         ),
       );
     }
@@ -164,7 +169,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         items: List.generate(12, (index) {
           return PopupMenuItem<int>(
             value: index + 1,
-            child: Text(monthNames[index], style: TextStyle(fontSize: 16.sp)),
+            child: Text(
+              monthNames[index],
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontFamily: 'Poppins',
+              ),
+            ),
           );
         }),
       );
@@ -190,7 +201,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredBirthdays = getFilteredBirthdays();
+    final birthdayList = ref.watch(birthdayListProvider);
+    final filteredBirthdays = getFilteredBirthdays(birthdayList);
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -234,23 +247,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       color: HeadColor.text(context),
                       fontWeight: FontWeight.w600,
                       fontSize: 16.sp,
+                      fontFamily: 'Poppins',
                     ),
                     items: [
                       const DropdownMenuItem(
                         value: BirthdayFilterOption.all,
-                        child: Text('All Birthdays'),
+                        child: Text(
+                          'All Birthdays',
+                          style: TextStyle(fontFamily: 'Poppins'),
+                        ),
                       ),
                       const DropdownMenuItem(
                         value: BirthdayFilterOption.today,
-                        child: Text('Today\'s Birthdays'),
+                        child: Text(
+                          'Today\'s Birthdays',
+                          style: TextStyle(fontFamily: 'Poppins'),
+                        ),
                       ),
                       const DropdownMenuItem(
                         value: BirthdayFilterOption.thisMonth,
-                        child: Text('This Month'),
+                        child: Text(
+                          'This Month',
+                          style: TextStyle(fontFamily: 'Poppins'),
+                        ),
                       ),
                       const DropdownMenuItem(
                         value: BirthdayFilterOption.customize,
-                        child: Text('Customize'),
+                        child: Text(
+                          'Customize',
+                          style: TextStyle(fontFamily: 'Poppins'),
+                        ),
                       ),
                     ],
                     onChanged: (value) {
@@ -276,11 +302,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       context: context,
                       builder: (ctx) {
                         return SimpleDialog(
-                          title: Text('Select Month', style: TextStyle(fontSize: 18.sp)),
+                          title: Text(
+                            'Select Month',
+                            style: TextStyle(fontSize: 18.sp, fontFamily: 'Poppins'),
+                          ),
                           children: List.generate(12, (index) {
                             final monthName = monthNames[index];
                             return SimpleDialogOption(
-                              child: Text(monthName, style: TextStyle(fontSize: 16.sp)),
+                              child: Text(monthName, style: TextStyle(fontSize: 16.sp, fontFamily: 'Poppins')),
                               onPressed: () => Navigator.pop(ctx, index + 1),
                             );
                           }),
@@ -298,7 +327,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     selectedCustomMonth != null
                         ? monthNames[selectedCustomMonth! - 1]
                         : 'Select Month',
-                    style: TextStyle(color: HeadColor.secondary, fontSize: 16.sp),
+                    style: TextStyle(color: HeadColor.secondary, fontSize: 16.sp, fontFamily: 'Poppins'),
                   ),
                 ),
             ],
@@ -318,7 +347,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         : selectedFilter == BirthdayFilterOption.today
                         ? 'No birthdays today'
                         : 'No birthdays yet.',
-                    style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
+                    style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp, fontFamily: 'Poppins'),
                   ),
                   SizedBox(height: 10.h),
                   Icon(Icons.sentiment_dissatisfied, size: 40.sp, color: Colors.grey),
@@ -329,11 +358,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               itemCount: filteredBirthdays.length,
               itemBuilder: (_, index) {
                 final birthday = filteredBirthdays[index];
-                final boxIndex = birthdayBox.values.toList().indexOf(birthday);
+                final boxIndex = birthday.key is int ? birthday.key as int : index;
                 if (birthday == null) return const SizedBox.shrink();
 
                 final bool isYearKnown = birthday.birthDate.year != 1900;
-                final age = age_utils.calculateAge(birthday.birthDate, isYearKnown);
+                final age = age_utils.calculateAgeDetailed(birthday.birthDate, isYearKnown);
+
                 final zodiacSymbol = getZodiacSign(birthday.birthDate);
                 final zodiacName = getZodiacName(
                   birthday.birthDate.month,
@@ -355,9 +385,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       MaterialPageRoute(
                         builder: (_) => BirthdayDetailPage(
                           birthdayKey: birthday.key is int ? birthday.key as int : 0,
-                          onDelete: () {
-                            Hive.box<Birthday>('birthdays').delete(birthday.key);
+                          onDelete: () async {
+                            await Hive.box<Birthday>('birthdays').delete(birthday.key);
+                            await NotificationService.cancelReminder(birthday); // cancel scheduled notifications
+                            ref.read(birthdayListProvider.notifier).deleteBirthdayByKey(birthday.key);
                             Navigator.pop(context);
+
+                            // 🟢 Call setState to update UI
+                            // setState(() {});
                           },
                         ),
                       ),
@@ -382,6 +417,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         color: HeadColor.text(context),
                         fontWeight: FontWeight.bold,
                         fontSize: 18.sp,
+                        fontFamily: 'Poppins',
                       ),
                     ),
                     subtitle: Column(
@@ -389,7 +425,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       children: [
                         Text(
                           birthDateStr,
-                          style: TextStyle(color: HeadColor.text(context), fontSize: 14.sp),
+                          style: TextStyle(color: HeadColor.text(context), fontSize: 14.sp, fontFamily: 'Poppins'),
                         ),
                       ],
                     ),
@@ -409,33 +445,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 backgroundColor: HeadColor.background(context),
                                 title: Text(
                                   'Delete Birthday',
-                                  style: TextStyle(color: HeadColor.text(context), fontSize: 18.sp),
+                                  style: TextStyle(color: HeadColor.text(context), fontSize: 18.sp, fontFamily: 'Poppins'),
                                 ),
                                 content: Text(
                                   'Delete ${birthday.name}?',
-                                  style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp),
+                                  style: TextStyle(color: HeadColor.text(context), fontSize: 16.sp, fontFamily: 'Poppins'),
                                 ),
                                 actions: [
                                   TextButton(
                                     style: TextButton.styleFrom(backgroundColor: HeadColor.secondary),
-                                    child: Text('Cancel', style: TextStyle(color: Colors.red, fontSize: 15.sp)),
+                                    child: Text('Cancel', style: TextStyle(color: Colors.red, fontSize: 15.sp, fontFamily: 'Poppins')),
                                     onPressed: () => Navigator.of(ctx).pop(false),
                                   ),
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(backgroundColor: HeadColor.secondary),
-                                    child: Text('Delete', style: TextStyle(fontSize: 15.sp, color: HeadColor.text(context))),
+                                    child: Text('Delete', style: TextStyle(fontSize: 15.sp, color: HeadColor.text(context), fontFamily: 'Poppins')),
                                     onPressed: () => Navigator.of(ctx).pop(true),
                                   ),
                                 ],
                               ),
                             );
+
                             if (confirm == true) {
-                              await birthdayBox.deleteAt(boxIndex);
+                              await ref.read(birthdayListProvider.notifier).deleteBirthdayByKey(birthday.key);
                               await NotificationService.cancelReminder(birthday);
-                              setState(() {});
+                              // No need for setState because Riverpod updates UI automatically
                             }
                           },
-                        ),
+                        )
                       ],
                     ),
                   ),
