@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../Theme/head_color.dart';
-import '../widget/custom_appbar.dart';
+// Define HeadColor somewhere globally in your app
+class HeadColor {
+  static const Color secondary = Color(0xFF6C63FF);  // Example purple color
+}
 
 class HelpPage extends StatelessWidget {
   const HelpPage({Key? key}) : super(key: key);
@@ -10,9 +12,16 @@ class HelpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: 'Home',
+      appBar: AppBar(
         backgroundColor: HeadColor.secondary,
+        title: Text(
+          'Help & Guide',
+          style: TextStyle(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
       ),
       body: ListView(
         padding: EdgeInsets.all(16.w),
@@ -68,19 +77,17 @@ class HelpSection extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontFamily: 'Poppins',
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
-              color: HeadColor.text(context),
+              color: HeadColor.secondary,
             ),
           ),
           SizedBox(height: 8.h),
           Text(
             description,
             style: TextStyle(
-              fontFamily: 'Poppins',
               fontSize: 15.sp,
-              color: HeadColor.text(context),
+              color: Colors.black87,
             ),
           ),
         ],
